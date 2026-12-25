@@ -48,6 +48,8 @@
     .palette { display: flex; flex-wrap: wrap; gap: 5px; margin: .6rem 0; }
     .swatch { width: 28px; height: 28px; padding: 0; border: 2px outset #fff; }
     .swatch[aria-pressed="true"] { outline: 2px solid #38236b; outline-offset: 1px; }
+    .brush-sizes { display: flex; align-items: center; gap: .4rem; margin: .7rem 0; }
+    .brush-sizes button[aria-pressed="true"] { border-style: inset; background: #bfb5ef; }
     #form-status { min-height: 1.5em; }
   </style>
 </head>
@@ -69,13 +71,11 @@
           <button type="button" class="swatch" data-color="2" aria-label="White" title="White" aria-pressed="false" style="background: white"></button>
           <button type="button" data-color="0" aria-pressed="false">Eraser</button>
         </div>
-        <label for="brush-size">Brush size</label>
-        <select id="brush-size">
-          <option value="1">1 pixel</option>
-          <option value="2">2 pixels</option>
-          <option value="3">3 pixels</option>
-          <option value="5">5 pixels</option>
-        </select>
+        <div id="brush-sizes" class="brush-sizes" role="group" aria-label="Brush size">
+          <span>Brush size</span>
+          <button type="button" data-size="1" aria-pressed="true">Small</button>
+          <button type="button" data-size="3" aria-pressed="false">Large</button>
+        </div>
         <p>
           <button type="button" id="undo-pixels" disabled>Undo</button>
           <button type="button" id="clear-pixels">Clear drawing</button>
@@ -100,7 +100,17 @@
     var palette = document.getElementById('palette');
     var imageStatus = document.getElementById('image-status');
     var undoButton = document.getElementById('undo-pixels');
-    var brush = document.getElementById('brush-size');
+    var brushSizes = document.getElementById('brush-sizes');
+    var brushSize = 1;
+    var sizeButtons = Array.from(brushSizes.querySelectorAll('[data-size]'));
+    sizeButtons.forEach(function(button) {
+      button.addEventListener('click', function() {
+        brushSize = Number(button.dataset.size);
+        sizeButtons.forEach(function(item) {
+          item.setAttribute('aria-pressed', String(item === button));
+        });
+      });
+    });
     var upload = document.getElementById('image-upload');
     var selected = 1;
     var drawing = false;
@@ -143,7 +153,7 @@
       ];
     }
     function stamp(x, y) {
-      var width = Number(brush.value);
+      var width = brushSize;
       var offset = Math.floor((width - 1) / 2);
       for (var dy = 0; dy < width; dy++) {
         for (var dx = 0; dx < width; dx++) {
