@@ -1,5 +1,5 @@
 # Page 1 participation form
-Page 1 collects a name, word suggestion and optional 24 × 24 pixel image.
+Page 1 requires a name, word suggestion and 80 x 60 pixel image.
 The Names sheet stores Timestamp, Name, Word suggestion and Pixel image PNG.
 The image is a PNG data URL stored in a cell. Copy it into pixel-viewer.html
 (open locally) to preview or download the PNG.

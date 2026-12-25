@@ -7,7 +7,7 @@
   <style>
     body { font-family: Verdana, sans-serif; background: #ddd8ff; color: #252044; padding: 2rem; }
     textarea { display: block; width: min(100%, 36rem); height: 5rem; margin: 1rem 0; }
-    canvas { display: block; width: 240px; height: 240px; image-rendering: pixelated; border: 3px ridge #aaa3d5; margin: 1rem 0; }
+    canvas { display: block; width: min(100%, 480px); height: auto; image-rendering: pixelated; border: 3px ridge #aaa3d5; margin: 1rem 0; }
   </style>
 </head>
 <body>
@@ -15,7 +15,7 @@
   <label for="data">Paste a Pixel image PNG cell from the Names sheet.</label>
   <textarea id="data"></textarea>
   <button id="view" type="button">View image</button>
-  <canvas id="preview" width="24" height="24"></canvas>
+  <canvas id="preview" width="80" height="60"></canvas>
   <a id="download" hidden download="pixel-doodle.png">Download PNG</a>
   <p id="message" role="status"></p>
   <script>
@@ -30,10 +30,12 @@
       }
       var image = new Image();
       image.onload = function() {
-        var ctx = document.getElementById('preview').getContext('2d');
-        ctx.clearRect(0, 0, 24, 24);
+        var preview = document.getElementById('preview');
+        preview.width = image.naturalWidth;
+        preview.height = image.naturalHeight;
+        var ctx = preview.getContext('2d');
         ctx.imageSmoothingEnabled = false;
-        ctx.drawImage(image, 0, 0, 24, 24);
+        ctx.drawImage(image, 0, 0);
         link.href = document.getElementById('preview').toDataURL('image/png');
         link.hidden = false;
         message.textContent = '';
