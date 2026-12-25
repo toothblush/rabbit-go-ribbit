@@ -4,9 +4,62 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Page 1</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 0; padding: 2rem; }
+    main { max-width: 32rem; margin: 0 auto; }
+    label, input, button { display: block; }
+    input { box-sizing: border-box; width: 100%; padding: .6rem; margin: .4rem 0 1rem; }
+    button { padding: .6rem 1rem; cursor: pointer; }
+    #form-status { min-height: 1.5em; }
+  </style>
 </head>
 <body>
-  <h1>Page 1</h1>
-  <a href="index.html">Back to page 0</a>
+  <main>
+    <h1>Page 1</h1>
+    <form id="name-form">
+      <label for="name">Your name</label>
+      <input id="name" name="name" type="text" autocomplete="name" maxlength="100" required>
+      <button type="submit">Submit</button>
+      <p id="form-status" role="status" aria-live="polite"></p>
+    </form>
+    <a href="index.html">Back to page 0</a>
+  </main>
+  <script>
+    // Paste the deployed Apps Script web app URL ending in /exec here.
+    var scriptUrl = 'https://script.google.com/macros/s/AKfycbxeXJMAc6Qhdb37MsN4XfIuox_miUxq7OjnH7dUBKuyey81-0Odl5f_MOsWpyyj9qPO/exec';
+    var form = document.getElementById('name-form');
+    var formStatus = document.getElementById('form-status');
+    var submitButton = form.querySelector('button');
+
+    form.addEventListener('submit', async function(event) {
+      event.preventDefault();
+      var name = document.getElementById('name').value.trim();
+      if (!name) {
+        formStatus.textContent = 'Please enter your name.';
+        return;
+      }
+      if (!scriptUrl) {
+        formStatus.textContent = 'Form collection is not configured yet.';
+        return;
+      }
+      submitButton.disabled = true;
+      formStatus.textContent = 'Submitting…';
+      try {
+        var response = await fetch(scriptUrl, {
+          method: 'POST',
+          body: new URLSearchParams({ name: name })
+        });
+        if (!response.ok) throw new Error('Request failed');
+        var result = await response.json();
+        if (!result.ok) throw new Error('Submission failed');
+        form.reset();
+        formStatus.textContent = 'Thanks! Your name was submitted.';
+      } catch (error) {
+        formStatus.textContent = 'Could not confirm submission. Please try again.';
+      } finally {
+        submitButton.disabled = false;
+      }
+    });
+  </script>
 </body>
 </html>
