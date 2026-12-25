@@ -1,21 +1,20 @@
-# Connect the Page 1 name form
+# Page 1 participation form
+Page 1 requires a name, word suggestion and 80 x 60 pixel image.
+The Names sheet stores Timestamp, Name, Word suggestion and Pixel image PNG.
+The image is a PNG data URL stored in a cell. Copy it into pixel-viewer.html
+(open locally) to preview or download the PNG.
 
-The form on page1.html sends names to a Google Apps Script web app. The script
-writes a timestamp and name to a Google Sheet. Collection is inactive until
-you configure the URL.
-
+## Connect a new spreadsheet
 1. Create a Google spreadsheet and copy its ID from the URL between /d/ and /edit.
-2. Open Extensions > Apps Script in the spreadsheet. Paste the contents of
-   name-form.gs into the script editor.
-3. In Project Settings > Script properties, add SPREADSHEET_ID with the spreadsheet ID.
-4. Choose Deploy > New deployment > Web app. Set execution to yourself and
-   access to anyone if the form is intended for public visitors. Your organization
-   may restrict this option.
-5. Deploy, authorize the requested spreadsheet access, and copy the web app URL
-   ending in /exec.
-6. Set scriptUrl in page1.html to that URL. Publish the updated page to GitHub Pages.
-7. Submit a test name and check the Names tab in the spreadsheet.
+2. Open Extensions > Apps Script in the spreadsheet and paste name-form.gs.
+3. In Project Settings > Script properties, add SPREADSHEET_ID with the ID.
+4. Choose Deploy > New deployment > Web app. Execute as yourself and allow
+   anyone if the form is intended for public visitors.
+5. Deploy, authorize spreadsheet access and copy the URL ending in /exec.
+6. Set scriptUrl in page1.html to that URL and publish the page.
+7. Test a name, word and doodle, then check the Names tab.
 
-To add fields later, update both the HTML form and the Apps Script handler,
-then deploy a new version of the web app. Keep the spreadsheet private and
-tell visitors how their names will be used.
+For script changes, use Deploy > Manage deployments > Edit > New version and
+deploy again to keep the same URL. Keep the spreadsheet private and tell
+visitors how their names, words and images will be used.
+The pixel editor uses black and white with a transparent eraser. Brush sizes are 1, 3 and 5 pixels. Undo restores the previous stroke, upload or clear.

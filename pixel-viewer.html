@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pixel image viewer</title>
+  <style>
+    body { font-family: Verdana, sans-serif; background: #ddd8ff; color: #252044; padding: 2rem; }
+    textarea { display: block; width: min(100%, 36rem); height: 5rem; margin: 1rem 0; }
+    canvas { display: block; width: min(100%, 480px); height: auto; image-rendering: pixelated; border: 3px ridge #aaa3d5; margin: 1rem 0; }
+  </style>
+</head>
+<body>
+  <h1>Pixel image viewer</h1>
+  <label for="data">Paste a Pixel image PNG cell from the Names sheet.</label>
+  <textarea id="data"></textarea>
+  <button id="view" type="button">View image</button>
+  <canvas id="preview" width="80" height="60"></canvas>
+  <a id="download" hidden download="pixel-doodle.png">Download PNG</a>
+  <p id="message" role="status"></p>
+  <script>
+    document.getElementById('view').addEventListener('click', function() {
+      var value = document.getElementById('data').value.trim().replace(/^'/, '');
+      var message = document.getElementById('message');
+      var link = document.getElementById('download');
+      link.hidden = true;
+      if (!/^data:image\/png;base64,[A-Za-z0-9+/]+={0,2}$/.test(value)) {
+        message.textContent = 'Paste a PNG data value from the sheet.';
+        return;
+      }
+      var image = new Image();
+      image.onload = function() {
+        var preview = document.getElementById('preview');
+        preview.width = image.naturalWidth;
+        preview.height = image.naturalHeight;
+        var ctx = preview.getContext('2d');
+        ctx.imageSmoothingEnabled = false;
+        ctx.drawImage(image, 0, 0);
+        link.href = document.getElementById('preview').toDataURL('image/png');
+        link.hidden = false;
+        message.textContent = '';
+      };
+      image.onerror = function() { message.textContent = 'Could not read the image.'; };
+      image.src = value;
+    });
+  </script>
+</body>
+</html>
