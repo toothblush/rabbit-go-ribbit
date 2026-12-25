@@ -1,7 +1,8 @@
 // Set SPREADSHEET_ID in Project Settings > Script properties.
 function doPost(e) {
   var name = String(e.parameter.name || '').trim();
-  if (!name || name.length > 100) {
+  var word = String(e.parameter.word || '').trim();
+  if (!name || name.length > 100 || !word || word.length > 100) {
     return jsonResponse({ ok: false });
   }
   var lock = LockService.getScriptLock();
@@ -12,10 +13,11 @@ function doPost(e) {
     var sheet = spreadsheet.getSheetByName('Names');
     if (!sheet) {
       sheet = spreadsheet.insertSheet('Names');
-      sheet.appendRow(['Timestamp', 'Name']);
+      sheet.appendRow(['Timestamp', 'Name', 'Word suggestion']);
+    } else if (!sheet.getRange(1, 3).getValue()) {
+      sheet.getRange(1, 3).setValue('Word suggestion');
     }
-    // Store names as text, including names beginning with an equals sign.
-    sheet.appendRow([new Date(), "'" + name]);
+    sheet.appendRow([new Date(), "'" + name, "'" + word]);
     SpreadsheetApp.flush();
     return jsonResponse({ ok: true });
   } catch (error) {
