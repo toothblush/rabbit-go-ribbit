@@ -3,26 +3,73 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Page 1</title>
+  <title>Page 1 · Word Bank</title>
   <style>
-    body { font-family: system-ui, sans-serif; margin: 0; padding: 2rem; }
-    main { max-width: 32rem; margin: 0 auto; }
-    label, input, button { display: block; }
-    input { box-sizing: border-box; width: 100%; padding: .6rem; margin: .4rem 0 1rem; }
-    small { display: block; margin-bottom: .4rem; }
-    button { padding: .6rem 1rem; cursor: pointer; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 2rem 1rem; color: #252044;
+      font-family: Verdana, sans-serif;
+      background: repeating-linear-gradient(135deg, #ddd8ff 0 12px, #c9faff 12px 24px);
+    }
+    main {
+      max-width: 36rem; margin: auto; padding: 1.3rem;
+      background: #f5f1ff; border: 4px ridge #aaa3d5;
+      box-shadow: 5px 5px 0 #62578c;
+    }
+    h1 {
+      margin: 0 0 1.2rem; padding: .65rem; color: #252044;
+      font: bold 1.35rem "Courier New", monospace;
+      background: linear-gradient(#fff, #b9c6ed 48%, #a5ebf0 50%, #e0ddff);
+      border: 2px outset #fff;
+    }
+    label, small { display: block; }
+    label { font-weight: bold; margin-top: .8rem; }
+    small { margin: .3rem 0; }
+    input[type="text"] {
+      width: 100%; padding: .6rem; margin: .35rem 0 .5rem;
+      background: #fff; border: 2px inset #c6bce8;
+    }
+    button, input[type="file"] { font: inherit; }
+    button {
+      padding: .45rem .75rem; cursor: pointer; color: #252044;
+      background: linear-gradient(#fff, #c8bfff);
+      border: 2px outset #e8e0ff;
+    }
+    button:active { border-style: inset; }
+    button:focus-visible, input:focus-visible, canvas:focus-visible { outline: 3px solid #6840ca; outline-offset: 2px; }
+    .pixel-box { margin: .7rem 0; padding: .8rem; background: #e2ddff; border: 2px groove #fff; }
+    .pixel-title { margin: 0; font: bold 1rem "Courier New", monospace; }
+    #pixel-canvas {
+      display: block; width: min(100%, 288px); aspect-ratio: 1; margin: .7rem auto;
+      image-rendering: pixelated; touch-action: none; cursor: crosshair;
+      border: 3px inset #b7a9de;
+      background: repeating-conic-gradient(#fff 0 25%, #ddd6f0 0 50%) 0 / 16px 16px;
+    }
+    .palette { display: flex; flex-wrap: wrap; gap: 5px; margin: .6rem 0; }
+    .swatch { width: 28px; height: 28px; padding: 0; border: 2px outset #fff; }
+    .swatch[aria-pressed="true"] { outline: 2px solid #38236b; outline-offset: 1px; }
     #form-status { min-height: 1.5em; }
   </style>
 </head>
 <body>
   <main>
-    <h1>Page 1</h1>
+    <h1>✧ collective word bank ✧</h1>
     <form id="participation-form">
       <label for="name">i hereby agree to participate</label>
       <input id="name" name="name" type="text" placeholder="Enter name" autocomplete="name" maxlength="100" required>
       <label for="word">word suggestion</label>
       <small id="word-help">this will be used in the collective word bank</small>
       <input id="word" name="word" type="text" aria-describedby="word-help" maxlength="100" required>
+      <section class="pixel-box" aria-labelledby="pixel-title">
+        <h2 id="pixel-title" class="pixel-title">pixel doodle · optional</h2>
+        <small>Draw or upload an image. It will be reduced to 24 × 24 pixels in this palette.</small>
+        <canvas id="pixel-canvas" width="24" height="24" tabindex="0" aria-label="Pixel drawing canvas. Use arrow keys to move and space to draw."></canvas>
+        <div id="palette" class="palette" aria-label="Drawing colors"></div>
+        <label for="image-upload">upload an image</label>
+        <input id="image-upload" type="file" accept="image/png,image/jpeg,image/webp,image/gif">
+        <button type="button" id="clear-pixels">Clear drawing</button>
+        <small id="image-status" role="status"></small>
+      </section>
       <button type="submit">Submit</button>
       <p id="form-status" role="status" aria-live="polite"></p>
     </form>
@@ -30,10 +77,139 @@
   </main>
   <script>
     var scriptUrl = 'https://script.google.com/macros/s/AKfycbxeXJMAc6Qhdb37MsN4XfIuox_miUxq7OjnH7dUBKuyey81-0Odl5f_MOsWpyyj9qPO/exec';
+    var colors = [
+      [0,0,0,0], [25,20,48,255], [255,255,255,255], [180,171,210,255],
+      [255,64,151,255], [255,157,210,255], [164,86,255,255], [87,63,201,255],
+      [38,110,255,255], [67,226,255,255], [53,198,160,255], [145,247,111,255],
+      [255,235,83,255], [255,151,53,255], [242,65,62,255], [133,72,77,255]
+    ];
+    var size = 24;
+    var pixels = new Uint8Array(size * size);
+    var canvas = document.getElementById('pixel-canvas');
+    var ctx = canvas.getContext('2d');
+    var palette = document.getElementById('palette');
+    var imageStatus = document.getElementById('image-status');
+    var selected = 1;
+    var drawing = false;
+    var last = null;
+    var keyboardPoint = [0, 0];
+
+    function renderPixels() {
+      var image = ctx.createImageData(size, size);
+      for (var i = 0; i < pixels.length; i++) image.data.set(colors[pixels[i]], i * 4);
+      ctx.putImageData(image, 0, 0);
+    }
+    colors.forEach(function(color, index) {
+      var button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'swatch';
+      button.style.background = index ? 'rgb(' + color.slice(0,3).join(',') + ')' : 'repeating-conic-gradient(#fff 0 25%, #ccc 0 50%) 0 / 10px 10px';
+      button.setAttribute('aria-label', index ? 'Color ' + index : 'Eraser');
+      button.setAttribute('aria-pressed', String(index === selected));
+      button.addEventListener('click', function() {
+        selected = index;
+        Array.from(palette.children).forEach(function(item, n) {
+          item.setAttribute('aria-pressed', String(n === selected));
+        });
+      });
+      palette.appendChild(button);
+    });
+    function point(event) {
+      var rect = canvas.getBoundingClientRect();
+      return [
+        Math.max(0, Math.min(size - 1, Math.floor((event.clientX - rect.left - canvas.clientLeft) / canvas.clientWidth * size))),
+        Math.max(0, Math.min(size - 1, Math.floor((event.clientY - rect.top - canvas.clientTop) / canvas.clientHeight * size)))
+      ];
+    }
+    function drawLine(from, to) {
+      var steps = Math.max(Math.abs(to[0] - from[0]), Math.abs(to[1] - from[1]), 1);
+      for (var i = 0; i <= steps; i++) {
+        var x = Math.round(from[0] + (to[0] - from[0]) * i / steps);
+        var y = Math.round(from[1] + (to[1] - from[1]) * i / steps);
+        pixels[y * size + x] = selected;
+      }
+      renderPixels();
+    }
+    canvas.addEventListener('pointerdown', function(event) {
+      if (event.button !== 0) return;
+      drawing = true;
+      canvas.setPointerCapture(event.pointerId);
+      last = point(event);
+      drawLine(last, last);
+    });
+    canvas.addEventListener('pointermove', function(event) {
+      if (!drawing) return;
+      var next = point(event);
+      drawLine(last, next);
+      last = next;
+    });
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function(type) {
+      canvas.addEventListener(type, function() { drawing = false; last = null; });
+    });
+    canvas.addEventListener('keydown', function(event) {
+      var moves = { ArrowLeft: [-1,0], ArrowRight: [1,0], ArrowUp: [0,-1], ArrowDown: [0,1] };
+      if (moves[event.key]) {
+        event.preventDefault();
+        keyboardPoint = keyboardPoint.map(function(value, i) {
+          return Math.max(0, Math.min(size - 1, value + moves[event.key][i]));
+        });
+        imageStatus.textContent = 'Pixel ' + (keyboardPoint[0] + 1) + ', ' + (keyboardPoint[1] + 1);
+      } else if (event.key === ' ' || event.key === 'Enter') {
+        event.preventDefault();
+        drawLine(keyboardPoint, keyboardPoint);
+      }
+    });
+    var upload = document.getElementById('image-upload');
+    upload.addEventListener('change', async function() {
+      var file = upload.files[0];
+      if (!file) return;
+      if (!['image/png','image/jpeg','image/webp','image/gif'].includes(file.type) || file.size > 5000000) {
+        imageStatus.textContent = 'Choose a PNG, JPEG, WebP or GIF under 5 MB.';
+        upload.value = '';
+        return;
+      }
+      var bitmap;
+      try {
+        bitmap = await createImageBitmap(file);
+        var sample = document.createElement('canvas');
+        sample.width = sample.height = size;
+        var sampleCtx = sample.getContext('2d');
+        var scale = Math.min(size / bitmap.width, size / bitmap.height);
+        var w = Math.max(1, Math.round(bitmap.width * scale));
+        var h = Math.max(1, Math.round(bitmap.height * scale));
+        sampleCtx.drawImage(bitmap, Math.floor((size-w)/2), Math.floor((size-h)/2), w, h);
+        var data = sampleCtx.getImageData(0, 0, size, size).data;
+        for (var i = 0; i < pixels.length; i++) {
+          if (data[i*4+3] < 128) { pixels[i] = 0; continue; }
+          var best = 1, distance = Infinity;
+          for (var j = 1; j < colors.length; j++) {
+            var d = 0;
+            for (var k = 0; k < 3; k++) d += Math.pow(data[i*4+k] - colors[j][k], 2);
+            if (d < distance) { distance = d; best = j; }
+          }
+          pixels[i] = best;
+        }
+        renderPixels();
+        imageStatus.textContent = 'Image converted to pixel art. You can draw over it.';
+      } catch (error) {
+        imageStatus.textContent = 'Could not read that image.';
+      } finally {
+        if (bitmap) bitmap.close();
+        upload.value = '';
+      }
+    });
+    function clearPixels() {
+      pixels.fill(0);
+      upload.value = '';
+      imageStatus.textContent = '';
+      renderPixels();
+    }
+    document.getElementById('clear-pixels').addEventListener('click', clearPixels);
+    renderPixels();
+
     var form = document.getElementById('participation-form');
     var formStatus = document.getElementById('form-status');
-    var submitButton = form.querySelector('button');
-
+    var submitButton = form.querySelector('button[type="submit"]');
     form.addEventListener('submit', async function(event) {
       event.preventDefault();
       var name = document.getElementById('name').value.trim();
@@ -42,17 +218,19 @@
         formStatus.textContent = 'Please enter your name and a word suggestion.';
         return;
       }
+      var image = pixels.some(function(value) { return value !== 0; }) ? canvas.toDataURL('image/png') : '';
       submitButton.disabled = true;
       formStatus.textContent = 'Submitting...';
       try {
         var response = await fetch(scriptUrl, {
           method: 'POST',
-          body: new URLSearchParams({ name: name, word: word })
+          body: new URLSearchParams({ name: name, word: word, image: image })
         });
         if (!response.ok) throw new Error('Request failed');
         var result = await response.json();
         if (!result.ok) throw new Error('Submission failed');
         form.reset();
+        clearPixels();
         formStatus.textContent = 'thank you, ' + name;
       } catch (error) {
         formStatus.textContent = 'Could not confirm submission. Please try again.';

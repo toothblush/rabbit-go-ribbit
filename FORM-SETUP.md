@@ -1,16 +1,19 @@
-# Connect the Page 1 participation form
+# Page 1 participation form
+Page 1 collects a name, word suggestion and optional 24 × 24 pixel image.
+The Names sheet stores Timestamp, Name, Word suggestion and Pixel image PNG.
+The image is a PNG data URL stored in a cell. Copy it into pixel-viewer.html
+(open locally) to preview or download the PNG.
 
-Page 1 collects a name and word suggestion through a Google Apps Script web app.
-The script writes a timestamp, name and word suggestion to the Names tab.
-
+## Connect a new spreadsheet
 1. Create a Google spreadsheet and copy its ID from the URL between /d/ and /edit.
-2. Open Extensions > Apps Script in the spreadsheet. Paste name-form.gs into the editor.
-3. In Project Settings > Script properties, add SPREADSHEET_ID with the spreadsheet ID.
-4. Choose Deploy > New deployment > Web app. Set execution to yourself and
-   access to anyone if the form is intended for public visitors.
+2. Open Extensions > Apps Script in the spreadsheet and paste name-form.gs.
+3. In Project Settings > Script properties, add SPREADSHEET_ID with the ID.
+4. Choose Deploy > New deployment > Web app. Execute as yourself and allow
+   anyone if the form is intended for public visitors.
 5. Deploy, authorize spreadsheet access and copy the URL ending in /exec.
 6. Set scriptUrl in page1.html to that URL and publish the page.
-7. Submit a test name and word and check the Names tab.
+7. Test a name, word and doodle, then check the Names tab.
 
-For later script changes, use Deploy > Manage deployments > Edit > New version
-and deploy again. Keep visitors informed about how names and words will be used.
+For script changes, use Deploy > Manage deployments > Edit > New version and
+deploy again to keep the same URL. Keep the spreadsheet private and tell
+visitors how their names, words and images will be used.
