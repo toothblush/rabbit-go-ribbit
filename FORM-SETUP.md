@@ -17,3 +17,5 @@ The image is a PNG data URL stored in a cell. Copy it into pixel-viewer.html
 For script changes, use Deploy > Manage deployments > Edit > New version and
 deploy again to keep the same URL. Keep the spreadsheet private and tell
 visitors how their names, words and images will be used.
+The pixel editor uses black and white with a transparent eraser. Brush sizes
+are 1, 2, 3 and 5 pixels. Undo restores the previous stroke, upload or clear.

@@ -29,7 +29,7 @@
       width: 100%; padding: .6rem; margin: .35rem 0 .5rem;
       background: #fff; border: 2px inset #c6bce8;
     }
-    button, input[type="file"] { font: inherit; }
+    button, input[type="file"], select { font: inherit; }
     button {
       padding: .45rem .75rem; cursor: pointer; color: #252044;
       background: linear-gradient(#fff, #c8bfff);
@@ -43,7 +43,7 @@
       display: block; width: min(100%, 288px); aspect-ratio: 1; margin: .7rem auto;
       image-rendering: pixelated; touch-action: none; cursor: crosshair;
       border: 3px inset #b7a9de;
-      background: repeating-conic-gradient(#fff 0 25%, #ddd6f0 0 50%) 0 / 16px 16px;
+      background: repeating-conic-gradient(#fff 0 25%, #dedede 0 50%) 0 / 16px 16px;
     }
     .palette { display: flex; flex-wrap: wrap; gap: 5px; margin: .6rem 0; }
     .swatch { width: 28px; height: 28px; padding: 0; border: 2px outset #fff; }
@@ -61,13 +61,27 @@
       <small id="word-help">this will be used in the collective word bank</small>
       <input id="word" name="word" type="text" aria-describedby="word-help" maxlength="100" required>
       <section class="pixel-box" aria-labelledby="pixel-title">
-        <h2 id="pixel-title" class="pixel-title">pixel doodle · optional</h2>
-        <small>Draw or upload an image. It will be reduced to 24 × 24 pixels in this palette.</small>
+        <h2 id="pixel-title" class="pixel-title">pixel doodle &middot; optional</h2>
+        <small>Draw or upload an image. It will be converted to 24 &times; 24 black and white pixels.</small>
         <canvas id="pixel-canvas" width="24" height="24" tabindex="0" aria-label="Pixel drawing canvas. Use arrow keys to move and space to draw."></canvas>
-        <div id="palette" class="palette" aria-label="Drawing colors"></div>
+        <div id="palette" class="palette" role="group" aria-label="Drawing tools">
+          <button type="button" class="swatch" data-color="1" aria-label="Black" title="Black" aria-pressed="true" style="background: black"></button>
+          <button type="button" class="swatch" data-color="2" aria-label="White" title="White" aria-pressed="false" style="background: white"></button>
+          <button type="button" data-color="0" aria-pressed="false">Eraser</button>
+        </div>
+        <label for="brush-size">Brush size</label>
+        <select id="brush-size">
+          <option value="1">1 pixel</option>
+          <option value="2">2 pixels</option>
+          <option value="3">3 pixels</option>
+          <option value="5">5 pixels</option>
+        </select>
+        <p>
+          <button type="button" id="undo-pixels" disabled>Undo</button>
+          <button type="button" id="clear-pixels">Clear drawing</button>
+        </p>
         <label for="image-upload">upload an image</label>
         <input id="image-upload" type="file" accept="image/png,image/jpeg,image/webp,image/gif">
-        <button type="button" id="clear-pixels">Clear drawing</button>
         <small id="image-status" role="status"></small>
       </section>
       <button type="submit">Submit</button>
@@ -77,20 +91,20 @@
   </main>
   <script>
     var scriptUrl = 'https://script.google.com/macros/s/AKfycbxeXJMAc6Qhdb37MsN4XfIuox_miUxq7OjnH7dUBKuyey81-0Odl5f_MOsWpyyj9qPO/exec';
-    var colors = [
-      [0,0,0,0], [25,20,48,255], [255,255,255,255], [180,171,210,255],
-      [255,64,151,255], [255,157,210,255], [164,86,255,255], [87,63,201,255],
-      [38,110,255,255], [67,226,255,255], [53,198,160,255], [145,247,111,255],
-      [255,235,83,255], [255,151,53,255], [242,65,62,255], [133,72,77,255]
-    ];
+    var colors = [[0,0,0,0], [0,0,0,255], [255,255,255,255]];
     var size = 24;
     var pixels = new Uint8Array(size * size);
+    var undoHistory = [];
     var canvas = document.getElementById('pixel-canvas');
     var ctx = canvas.getContext('2d');
     var palette = document.getElementById('palette');
     var imageStatus = document.getElementById('image-status');
+    var undoButton = document.getElementById('undo-pixels');
+    var brush = document.getElementById('brush-size');
+    var upload = document.getElementById('image-upload');
     var selected = 1;
     var drawing = false;
+    var strokeBefore = null;
     var last = null;
     var keyboardPoint = [0, 0];
 
@@ -99,20 +113,27 @@
       for (var i = 0; i < pixels.length; i++) image.data.set(colors[pixels[i]], i * 4);
       ctx.putImageData(image, 0, 0);
     }
-    colors.forEach(function(color, index) {
-      var button = document.createElement('button');
-      button.type = 'button';
-      button.className = 'swatch';
-      button.style.background = index ? 'rgb(' + color.slice(0,3).join(',') + ')' : 'repeating-conic-gradient(#fff 0 25%, #ccc 0 50%) 0 / 10px 10px';
-      button.setAttribute('aria-label', index ? 'Color ' + index : 'Eraser');
-      button.setAttribute('aria-pressed', String(index === selected));
+    function remember(before) {
+      if (!pixels.some(function(value, i) { return value !== before[i]; })) return;
+      undoHistory.push(before);
+      if (undoHistory.length > 50) undoHistory.shift();
+      undoButton.disabled = false;
+    }
+    function undo() {
+      if (!undoHistory.length || drawing) return;
+      pixels.set(undoHistory.pop());
+      undoButton.disabled = undoHistory.length === 0;
+      renderPixels();
+      imageStatus.textContent = 'Last change undone.';
+    }
+    undoButton.addEventListener('click', undo);
+    Array.from(palette.querySelectorAll('[data-color]')).forEach(function(button) {
       button.addEventListener('click', function() {
-        selected = index;
-        Array.from(palette.children).forEach(function(item, n) {
-          item.setAttribute('aria-pressed', String(n === selected));
+        selected = Number(button.dataset.color);
+        Array.from(palette.querySelectorAll('[data-color]')).forEach(function(item) {
+          item.setAttribute('aria-pressed', String(item === button));
         });
       });
-      palette.appendChild(button);
     });
     function point(event) {
       var rect = canvas.getBoundingClientRect();
@@ -121,18 +142,28 @@
         Math.max(0, Math.min(size - 1, Math.floor((event.clientY - rect.top - canvas.clientTop) / canvas.clientHeight * size)))
       ];
     }
+    function stamp(x, y) {
+      var width = Number(brush.value);
+      var offset = Math.floor((width - 1) / 2);
+      for (var dy = 0; dy < width; dy++) {
+        for (var dx = 0; dx < width; dx++) {
+          var px = x + dx - offset, py = y + dy - offset;
+          if (px >= 0 && px < size && py >= 0 && py < size) pixels[py * size + px] = selected;
+        }
+      }
+    }
     function drawLine(from, to) {
       var steps = Math.max(Math.abs(to[0] - from[0]), Math.abs(to[1] - from[1]), 1);
       for (var i = 0; i <= steps; i++) {
-        var x = Math.round(from[0] + (to[0] - from[0]) * i / steps);
-        var y = Math.round(from[1] + (to[1] - from[1]) * i / steps);
-        pixels[y * size + x] = selected;
+        stamp(Math.round(from[0] + (to[0] - from[0]) * i / steps),
+              Math.round(from[1] + (to[1] - from[1]) * i / steps));
       }
       renderPixels();
     }
     canvas.addEventListener('pointerdown', function(event) {
-      if (event.button !== 0) return;
+      if (event.button !== 0 || drawing) return;
       drawing = true;
+      strokeBefore = pixels.slice();
       canvas.setPointerCapture(event.pointerId);
       last = point(event);
       drawLine(last, last);
@@ -144,9 +175,20 @@
       last = next;
     });
     ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function(type) {
-      canvas.addEventListener(type, function() { drawing = false; last = null; });
+      canvas.addEventListener(type, function() {
+        if (!drawing) return;
+        drawing = false;
+        remember(strokeBefore);
+        strokeBefore = null;
+        last = null;
+      });
     });
     canvas.addEventListener('keydown', function(event) {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'z') {
+        event.preventDefault();
+        undo();
+        return;
+      }
       var moves = { ArrowLeft: [-1,0], ArrowRight: [1,0], ArrowUp: [0,-1], ArrowDown: [0,1] };
       if (moves[event.key]) {
         event.preventDefault();
@@ -156,10 +198,11 @@
         imageStatus.textContent = 'Pixel ' + (keyboardPoint[0] + 1) + ', ' + (keyboardPoint[1] + 1);
       } else if (event.key === ' ' || event.key === 'Enter') {
         event.preventDefault();
+        var before = pixels.slice();
         drawLine(keyboardPoint, keyboardPoint);
+        remember(before);
       }
     });
-    var upload = document.getElementById('image-upload');
     upload.addEventListener('change', async function() {
       var file = upload.files[0];
       if (!file) return;
@@ -179,18 +222,15 @@
         var h = Math.max(1, Math.round(bitmap.height * scale));
         sampleCtx.drawImage(bitmap, Math.floor((size-w)/2), Math.floor((size-h)/2), w, h);
         var data = sampleCtx.getImageData(0, 0, size, size).data;
+        var before = pixels.slice();
         for (var i = 0; i < pixels.length; i++) {
-          if (data[i*4+3] < 128) { pixels[i] = 0; continue; }
-          var best = 1, distance = Infinity;
-          for (var j = 1; j < colors.length; j++) {
-            var d = 0;
-            for (var k = 0; k < 3; k++) d += Math.pow(data[i*4+k] - colors[j][k], 2);
-            if (d < distance) { distance = d; best = j; }
-          }
-          pixels[i] = best;
+          var offset = i * 4;
+          var brightness = .2126 * data[offset] + .7152 * data[offset+1] + .0722 * data[offset+2];
+          pixels[i] = data[offset+3] < 128 ? 0 : (brightness < 128 ? 1 : 2);
         }
+        remember(before);
         renderPixels();
-        imageStatus.textContent = 'Image converted to pixel art. You can draw over it.';
+        imageStatus.textContent = 'Image converted to black and white. You can draw over it.';
       } catch (error) {
         imageStatus.textContent = 'Could not read that image.';
       } finally {
@@ -198,13 +238,13 @@
         upload.value = '';
       }
     });
-    function clearPixels() {
+    document.getElementById('clear-pixels').addEventListener('click', function() {
+      var before = pixels.slice();
       pixels.fill(0);
-      upload.value = '';
-      imageStatus.textContent = '';
+      remember(before);
       renderPixels();
-    }
-    document.getElementById('clear-pixels').addEventListener('click', clearPixels);
+      imageStatus.textContent = '';
+    });
     renderPixels();
 
     var form = document.getElementById('participation-form');
@@ -230,7 +270,11 @@
         var result = await response.json();
         if (!result.ok) throw new Error('Submission failed');
         form.reset();
-        clearPixels();
+        pixels.fill(0);
+        undoHistory.length = 0;
+        undoButton.disabled = true;
+        imageStatus.textContent = '';
+        renderPixels();
         formStatus.textContent = 'thank you, ' + name;
       } catch (error) {
         formStatus.textContent = 'Could not confirm submission. Please try again.';
