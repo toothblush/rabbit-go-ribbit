@@ -45,27 +45,35 @@
 	background-color: #1D2E36;
 	}
 .mars {
-	background-image: url("mars.png");
+	background-image: url("images/mars.png");
 	background-repeat: no-repeat;
     background-position: center bottom; 
 	}
+.white-oval {   
+	background-image: url("images/white-oval.png");
+    background-repeat: no-repeat; 
+    background-position: bottom; 
+	height: 800px !important;
+	max-height: 800px !important;
+	}
 .p2 {
-    background: linear-gradient(#1D2E36, #3FC2CE);
+    background: linear-gradient(#1D2E36, #52B3D9);
 	height: 700px !important;
 	}
 .p3 {
-    background: #3FC2CE;
+    background: #52B3D9;
 	height: 300px !important;
 	}
-.p4 {
-	background-color: orange;
-	} 
-.p5{
+.p5{ 
 	background-color: #ecf0f1;
 	} 
 .p6{  
-	background-color:#f1c40f;
+	background-color:#3A539B;
 	}
+.p7 { 
+	background-image: url('images/geometry2.png'); 
+	height: 1000px !important;
+	} 
 .center {
 	margin: auto;
 	display: block;
@@ -96,23 +104,22 @@
 
 </head>
 <body id="content"> 
-<div class="fixed-position"><img class="main-character" src="baby.png"/></div>
+<div class="fixed-position"><img class="main-character" src="images/me.png"/></div>
 <div class="section-outer p0"><div class="section-inner"></div></div>  
 <div class="section-outer p1"><div class="section-inner mars"></div></div>  
 <div class="section-outer p2"><div class="section-inner"></div></div>
 <div class="section-outer p3"><div class="section-inner"></div></div>
 <div class="section-outer p5"><div class="section-inner">
-	<div class="center"><a  class="bottom-of-div"><img src="earth.png"/></a>
-	<div class="center"><a  class="ambulance"><img height="200px" width="auto"  src="ambulance.png"/></a></div></div>
+	<div class="center"><a  class="bottom-of-div"><img src="images/earth.png"/></a>
+	<div class="center"><a  class="ambulance"><img height="200px" width="auto"  src="images/ambulance.png"/></a></div></div>
 </div></div> 
 <div class="section-outer p6"><div class="section-inner">
-	<div class="center"><a  class="top-of-div woman"><img height="400px" width="auto" src="woman.png"/></a></div>
-</div></div>
-<div class="section-outer p5"><div class="section-inner"></div>
-<div class="section-outer p5"><div class="section-inner"></div>
-
+	<div class="center"><a  class="top-of-div woman"><img height="400px" width="auto" src="images/woman.png"/></a></div>
+</div></div> 
+<div class="section-outer p7"><div class="section-inner "></div></div> 
 <script>
-	$('.main-character').attr("width", 100);
+	var babyWidth = 80;
+	$('.main-character').attr("width", babyWidth);
 	$('.ambulance').css("left", -100);
 	$(window).scroll(function() {
 		var curY = $(window).scrollTop(); 
@@ -129,36 +136,83 @@
 			if (scale < -175) { scale = -175; } 
 			}
 		else { var scale = 0; }
-		img.attr("width", 100 + scale / 5 * 2);  
+		img.attr("width", babyWidth + scale / 5 * 2);  
 
 		// hide img
-		if (1300 <= curY && curY < 1900) {
+		if (1300 <= curY && curY < 1850) {
 			img.hide();
 			}
-		else { img.show(); } 
+		else { img.show(); }  
 		
-		//alert(curY);
 		// move image down a bit and left a bit
-		if (curY > 1900) {
-			$('.fixed-position').css('top', '400px');
+		if (curY > 1800) {
+			$('.fixed-position').css('top', '520px');
 			}
-		if (curY <= 1900) {
+		if (curY <= 1800) {
 			$('.fixed-position').css('top', '180px');
 			}
 		
 		// drive ambulance
 		var car = $('.ambulance');
-		var interval = screen.width / 20; 
-		if (900 <= curY && curY < 2300) { 
-			var move = (curY / 100 - 8.5) * 100;
-			var moveX = (curY / 100 - 8.5) * interval;
-			//alert(move-100 + ", " + curY);
+		var interval = $(window).width() / 15; 
+		if (900 <= curY && curY < 2300) {  
+			var moveX = (curY / 100 - 8.5) * interval; 
 			}
 		else { var move = 0; }
 		car.css('left',  -400 + moveX);
+		 
+		// rotate img again
+		if (2100 < curY && curY <= 2200) {  
+			var theta =  (curY / 100 - 10) * -Math.PI; 
+			$('.main-character').css({ transform: 'rotate(' + theta + 'rad)' });}
+		else { var theta = curY / 100 * Math.PI/5; } 
+		
+		// increase image Y position and enlarge image, stop image rotation
+		if (2200 < curY) {
+			var theta = 0; 
+			$('.main-character').css({ transform: 'rotate(' + theta + 'rad)' });
+			
+			var outOfWoman = 520;
+			var additionalY = (curY - 2200) * 1.8;
+			var newY = outOfWoman + additionalY; 
+			$('.fixed-position').css('top', newY + 'px');
+			 
+			var scale = (curY - 2200) * 1.02;  
+			img.attr("width", babyWidth + scale);
+			}
+		else { } 
+		
 	});
 	
 </script> 
+<section id="enter-section" style="text-align: center; padding: 60px 0;">
+  <form id="page-selector">
+    <label for="page-number">enter the password :3</label>
+    <div style="margin: 12px 0;">
+      <input id="page-number" type="text">
+      <button type="submit">enter</button>
+    </div>
+    <p id="page-message" role="status" style="color: red;"></p>
+  </form>
+  <details>
+    <summary style="font-weight: bold; cursor: pointer;">hint?</summary>
+    <iframe width="560" height="315" src="https://www.youtube.com/embed/1YSHeEjEFcY" title="Hint video" style="max-width: 100%; border: 0;" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+  </details>
+</section>
+<script>
+  var wrongMessages = ['wrong!!', 'WRONGGGGGGGGGGG', 'wroOONngGGG!!!!!111'];
+  var wrongIndex = 0;
+  document.getElementById('page-selector').addEventListener('submit', function(event) {
+    event.preventDefault();
+    var page = document.getElementById('page-number').value.trim();
+    if (page === 'penis') {
+      window.location.href = 'page1.html';
+    } else {
+      document.getElementById('page-message').textContent = wrongMessages[wrongIndex];
+      wrongIndex = (wrongIndex + 1) % wrongMessages.length;
+    }
+  });
+</script>
 </body>
 
 
