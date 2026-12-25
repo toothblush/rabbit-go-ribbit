@@ -6,92 +6,181 @@
   <title>Page 1 · Word Bank</title>
   <style>
     * { box-sizing: border-box; }
-    body {
-      margin: 0; padding: 2rem 1rem; color: #252044;
+    :root {
+      color: #252044;
       font-family: Verdana, sans-serif;
+      line-height: 1.45;
+    }
+    body {
+      margin: 0;
+      padding: clamp(1rem, 4vw, 2.5rem) 1rem;
       background: repeating-linear-gradient(135deg, #ddd8ff 0 12px, #c9faff 12px 24px);
     }
     main {
-      max-width: 36rem; margin: auto; padding: 1.3rem;
-      background: #f5f1ff; border: 4px ridge #aaa3d5;
+      max-width: 40rem;
+      margin: 0 auto;
+      padding: clamp(1rem, 3vw, 1.75rem);
+      background: #f5f1ff;
+      border: 4px ridge #aaa3d5;
       box-shadow: 5px 5px 0 #62578c;
     }
     h1 {
-      margin: 0 0 1.2rem; padding: .65rem; color: #252044;
+      margin: 0 0 1.5rem;
+      padding: .65rem .8rem;
       font: bold 1.35rem "Courier New", monospace;
       background: linear-gradient(#fff, #b9c6ed 48%, #a5ebf0 50%, #e0ddff);
       border: 2px outset #fff;
     }
-    label, small { display: block; }
-    label { font-weight: bold; margin-top: .8rem; }
-    small { margin: .3rem 0; }
+    form { display: grid; gap: 1.4rem; }
+    .form-field { display: grid; gap: .4rem; min-width: 0; }
+    label, .field-label { display: block; font-weight: bold; }
     input[type="text"] {
-      width: 100%; padding: .6rem; margin: .35rem 0 .5rem;
-      background: #fff; border: 2px inset #c6bce8;
+      width: 100%;
+      min-width: 0;
+      padding: .65rem .75rem;
+      color: inherit;
+      font: inherit;
+      background: #fff;
+      border: 2px inset #c6bce8;
     }
-    button, input[type="file"], select { font: inherit; }
+    button, input[type="file"] { font: inherit; }
     button {
-      padding: .45rem .75rem; cursor: pointer; color: #252044;
+      min-height: 2.4rem;
+      padding: .4rem .75rem;
+      cursor: pointer;
+      color: inherit;
       background: linear-gradient(#fff, #c8bfff);
       border: 2px outset #e8e0ff;
     }
     button:active { border-style: inset; }
-    button:focus-visible, input:focus-visible, canvas:focus-visible { outline: 3px solid #6840ca; outline-offset: 2px; }
-    .pixel-box { margin: .7rem 0; padding: .8rem; background: #e2ddff; border: 2px groove #fff; }
+    button:disabled { cursor: default; opacity: .6; }
+    button:focus-visible, input:focus-visible, canvas:focus-visible {
+      outline: 3px solid #6840ca;
+      outline-offset: 2px;
+    }
+    .pixel-box {
+      min-width: 0;
+      padding: clamp(.75rem, 2vw, 1rem);
+      background: #e2ddff;
+      border: 2px groove #fff;
+    }
     .pixel-title { margin: 0; font: bold 1rem "Courier New", monospace; }
+    small { display: block; font-size: .8rem; line-height: 1.4; }
+    .pixel-box > small { margin: .25rem 0 .8rem; }
+    .drawing-tools {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: .5rem 1.25rem;
+      margin: 0 0 .65rem;
+    }
+    .palette, .brush-sizes, .drawing-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: .4rem;
+    }
+    .palette > span, .brush-sizes > span { font-size: .85rem; font-weight: bold; }
+    .swatch { width: 2.4rem; height: 2.4rem; padding: 0; border: 2px outset #fff; }
+    .transparent-swatch {
+      background: repeating-conic-gradient(#fff 0 25%, #bbb 0 50%);
+      background-size: 10px 10px;
+    }
+    .swatch[aria-pressed="true"] { outline: 2px solid #38236b; outline-offset: 1px; }
+    .brush-sizes button { min-width: 2.4rem; padding: .3rem .55rem; }
+    .brush-sizes button[aria-pressed="true"] { border-style: inset; background: #bfb5ef; }
     #pixel-canvas {
-      display: block; width: min(100%, 480px); aspect-ratio: 4 / 3; margin: .7rem auto;
-      image-rendering: pixelated; touch-action: none; cursor: crosshair;
+      display: block;
+      width: min(100%, 480px);
+      aspect-ratio: 4 / 3;
+      margin: 0 auto;
+      image-rendering: pixelated;
+      touch-action: none;
+      cursor: crosshair;
       border: 3px inset #b7a9de;
       background: repeating-conic-gradient(#fff 0 25%, #dedede 0 50%) 0 / 16px 16px;
     }
-    .palette { display: flex; flex-wrap: wrap; gap: 5px; margin: .6rem 0; }
-    .swatch { width: 28px; height: 28px; padding: 0; border: 2px outset #fff; }
-    .swatch[aria-pressed="true"] { outline: 2px solid #38236b; outline-offset: 1px; }
-    .brush-sizes { display: flex; align-items: center; gap: .4rem; margin: .7rem 0; }
-    .brush-sizes button[aria-pressed="true"] { border-style: inset; background: #bfb5ef; }
-    #form-status { min-height: 1.5em; }
+    .drawing-footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: end;
+      gap: .8rem 1rem;
+      margin-top: .8rem;
+    }
+    .upload-field { display: grid; gap: .35rem; min-width: 0; max-width: 100%; }
+    .upload-field label { font-size: .85rem; }
+    input[type="file"] { max-width: 100%; font-size: .85rem; }
+    input[type="file"]::file-selector-button {
+      padding: .35rem .55rem;
+      color: inherit;
+      background: #f5f1ff;
+      border: 2px outset #e8e0ff;
+      cursor: pointer;
+    }
+    #image-status, #form-status { margin: .6rem 0 0; }
+    #image-status:empty, #form-status:empty { display: none; }
+    .form-actions { display: flex; justify-content: flex-end; align-items: center; flex-wrap: wrap; gap: .5rem; }
+    .form-actions button { min-width: 6rem; }
+    @media (max-width: 420px) {
+      .drawing-footer { align-items: start; }
+      .form-actions button { width: 100%; }
+    }
   </style>
 </head>
 <body>
   <main>
-    <h1>✧ collective word bank ✧</h1>
+    <h1>✧ application form ✧</h1>
     <form id="participation-form">
-      <label for="name">i hereby agree to participate</label>
-      <input id="name" name="name" type="text" placeholder="Enter name" autocomplete="name" maxlength="100" required>
-      <label for="word">word suggestion</label>
-      <small id="word-help">this will be used in the collective word bank</small>
-      <input id="word" name="word" type="text" aria-describedby="word-help" maxlength="100" required>
-      <section class="pixel-box" aria-labelledby="pixel-title">
-        <h2 id="pixel-title" class="pixel-title">pixel doodle &middot; required</h2>
-        <small>Draw or upload an image. Your drawing must contain at least one pixel. Images are converted to 80 &times; 60 black and white pixels.</small>
-        <canvas id="pixel-canvas" width="80" height="60" tabindex="0" aria-label="Pixel drawing canvas. Use arrow keys to move and space to draw."></canvas>
-        <div id="palette" class="palette" role="group" aria-label="Drawing tools">
-          <button type="button" class="swatch" data-color="1" aria-label="Black" title="Black" aria-pressed="true" style="background: black"></button>
-          <button type="button" class="swatch" data-color="2" aria-label="White" title="White" aria-pressed="false" style="background: white"></button>
-          <button type="button" data-color="0" aria-pressed="false">Eraser</button>
-        </div>
-        <div id="brush-sizes" class="brush-sizes" role="group" aria-label="Brush size">
-          <span>Brush size</span>
-          <button type="button" data-size="1" aria-pressed="true">Small</button>
-          <button type="button" data-size="3" aria-pressed="false">Large</button>
-        </div>
-        <p>
-          <button type="button" id="undo-pixels" disabled>Undo</button>
-          <button type="button" id="clear-pixels">Clear drawing</button>
-        </p>
-        <label for="image-upload">upload an image</label>
-        <input id="image-upload" type="file" accept="image/png,image/jpeg,image/webp,image/gif">
-        <small id="image-status" role="status"></small>
-      </section>
-      <button type="submit">Submit</button>
+      <div class="form-field">
+        <label for="name">i hereby agree to participate</label>
+        <input id="name" name="name" type="text" placeholder="Enter name" autocomplete="name" maxlength="100" required>
+      </div>
+      <div class="form-field">
+        <label for="word">word suggestion</label>
+        <input id="word" name="word" type="text" placeholder="this will be used in the collective word bank" maxlength="100" required>
+      </div>
+      <div class="form-field">
+        <div id="sticker-label" class="field-label">create sticker</div>
+        <section class="pixel-box" aria-labelledby="sticker-label">
+          <h2 id="pixel-title" class="pixel-title">pixel doodle</h2>
+          <small>this will be handed over when you are successfully targeted</small>
+          <div class="drawing-tools">
+            <div id="palette" class="palette" role="group" aria-label="Drawing color">
+              <span>Color</span>
+              <button type="button" class="swatch" data-color="1" aria-label="Black" title="Black" aria-pressed="true" style="background: black"></button>
+              <button type="button" class="swatch transparent-swatch" data-color="0" aria-label="Transparent" title="Transparent" aria-pressed="false"></button>
+            </div>
+            <div id="brush-sizes" class="brush-sizes" role="group" aria-label="Brush size">
+              <span>Brush size</span>
+              <button type="button" data-size="1" aria-label="Small" aria-pressed="true">S</button>
+              <button type="button" data-size="3" aria-label="Medium" aria-pressed="false">M</button>
+              <button type="button" data-size="5" aria-label="Large" aria-pressed="false">L</button>
+            </div>
+          </div>
+          <canvas id="pixel-canvas" width="80" height="60" tabindex="0" aria-label="Pixel drawing canvas. Use arrow keys to move and space to draw."></canvas>
+          <div class="drawing-footer">
+            <div class="drawing-actions" role="group" aria-label="Drawing actions">
+              <button type="button" id="undo-pixels" disabled>Undo</button>
+              <button type="button" id="clear-pixels">Clear</button>
+            </div>
+            <div class="upload-field">
+              <label for="image-upload">upload an image</label>
+              <input id="image-upload" type="file" accept="image/png,image/jpeg,image/webp,image/gif">
+            </div>
+          </div>
+          <small id="image-status" role="status"></small>
+        </section>
+      </div>
+      <div class="form-actions">
+        <button type="submit">Submit</button>
+      </div>
       <p id="form-status" role="status" aria-live="polite"></p>
     </form>
-    <a href="index.html">Back to page 0</a>
   </main>
   <script>
     var scriptUrl = 'https://script.google.com/macros/s/AKfycbxeXJMAc6Qhdb37MsN4XfIuox_miUxq7OjnH7dUBKuyey81-0Odl5f_MOsWpyyj9qPO/exec';
-    var colors = [[0,0,0,0], [0,0,0,255], [255,255,255,255]];
+    var colors = [[0,0,0,0], [0,0,0,255]];
     var pixelWidth = 80;
     var pixelHeight = 60;
     var pixels = new Uint8Array(pixelWidth * pixelHeight);
@@ -238,11 +327,11 @@
         for (var i = 0; i < pixels.length; i++) {
           var offset = i * 4;
           var brightness = .2126 * data[offset] + .7152 * data[offset+1] + .0722 * data[offset+2];
-          pixels[i] = data[offset+3] < 128 ? 0 : (brightness < 128 ? 1 : 2);
+          pixels[i] = data[offset+3] < 128 || brightness >= 128 ? 0 : 1;
         }
         remember(before);
         renderPixels();
-        imageStatus.textContent = 'Image converted to black and white. You can draw over it.';
+        imageStatus.textContent = 'Image converted to black and transparent pixels. You can draw over it.';
       } catch (error) {
         imageStatus.textContent = 'Could not read that image.';
       } finally {
