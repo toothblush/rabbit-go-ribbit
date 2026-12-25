@@ -185,6 +185,34 @@
 	});
 	
 </script> 
+<section id="enter-section" style="text-align: center; padding: 60px 0;">
+  <form id="page-selector">
+    <label for="page-number">enter the password :3</label>
+    <div style="margin: 12px 0;">
+      <input id="page-number" type="text">
+      <button type="submit">enter</button>
+    </div>
+    <p id="page-message" role="status" style="color: red;"></p>
+  </form>
+  <details>
+    <summary style="font-weight: bold; cursor: pointer;">hint?</summary>
+    <iframe width="560" height="315" src="https://www.youtube.com/embed/1YSHeEjEFcY" title="Hint video" style="max-width: 100%; border: 0;" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+  </details>
+</section>
+<script>
+  var wrongMessages = ['wrong!!', 'WRONGGGGGGGGGGG', 'wroOONngGGG!!!!!111'];
+  var wrongIndex = 0;
+  document.getElementById('page-selector').addEventListener('submit', function(event) {
+    event.preventDefault();
+    var page = document.getElementById('page-number').value.trim();
+    if (page === 'penis') {
+      window.location.href = 'page1.html';
+    } else {
+      document.getElementById('page-message').textContent = wrongMessages[wrongIndex];
+      wrongIndex = (wrongIndex + 1) % wrongMessages.length;
+    }
+  });
+</script>
 </body>
 
 
