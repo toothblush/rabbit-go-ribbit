@@ -72,7 +72,7 @@
 	}
 .p7 { 
 	background-image: url('images/geometry2.png'); 
-	height: 1000px !important;
+	height: 500px !important;
 	} 
 .center {
 	margin: auto;
@@ -167,25 +167,38 @@
 			$('.main-character').css({ transform: 'rotate(' + theta + 'rad)' });}
 		else { var theta = curY / 100 * Math.PI/5; } 
 		
-		// increase image Y position and enlarge image, stop image rotation
-		if (2200 < curY) {
-			var theta = 0; 
-			$('.main-character').css({ transform: 'rotate(' + theta + 'rad)' });
-			
-			var outOfWoman = 520;
-			var additionalY = (curY - 2200) * 1.8;
-			var newY = outOfWoman + additionalY; 
-			$('.fixed-position').css('top', newY + 'px');
-			 
-			var scale = (curY - 2200) * 1.02;  
-			img.attr("width", babyWidth + scale);
-			}
-		else { } 
-		
-	});
+		// Grow and move down until the baby's center reaches the tile's center.
+    var tile = $('.p7');
+    var baby = $('.fixed-position');
+    var aspectRatio = img[0].naturalWidth ? img[0].naturalHeight / img[0].naturalWidth : 1;
+    var tileTop = tile.offset().top;
+    var tileHeight = tile.outerHeight();
+    var stopDistance = Math.max(0,
+      (tileTop + tileHeight / 2 - 2200 - 520 - babyWidth * aspectRatio / 2) /
+      (1 + 1.8 + 1.02 * aspectRatio / 2));
+
+    if (curY > 2200) {
+      var distance = Math.min(curY - 2200, stopDistance);
+      var finalWidth = babyWidth + distance * 1.02;
+      img.attr('width', finalWidth).css({ transform: 'rotate(0rad)' }).show();
+      if (curY - 2200 >= stopDistance) {
+        baby.css({
+          position: 'absolute',
+          top: (tileTop + (tileHeight - finalWidth * aspectRatio) / 2) + 'px'
+        });
+      } else {
+        baby.css({ position: 'fixed', top: (520 + distance * 1.8) + 'px' });
+      }
+    } else {
+      baby.css('position', 'fixed');
+    }
+  });
+  $(window).on('resize pageshow', function() {
+    $(window).triggerHandler('scroll');
+  });
 	
 </script> 
-<section id="enter-section" style="text-align: center; padding: 60px 0;">
+<section id="enter-section" style="text-align: center; min-height: 500px; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 60px 0;">
   <form id="page-selector">
     <label for="page-number">enter the password :3</label>
     <div style="margin: 12px 0;">
@@ -196,7 +209,7 @@
   </form>
   <details>
     <summary style="font-weight: bold; cursor: pointer;">hint?</summary>
-    <iframe width="560" height="315" src="https://www.youtube.com/embed/1YSHeEjEFcY" title="Hint video" style="max-width: 100%; border: 0;" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+    <video width="560" controls preload="metadata" style="max-width: 100%;"><source src="images/justin.mp4" type="video/mp4">Your browser does not support video playback.</video>
   </details>
 </section>
 <script>
