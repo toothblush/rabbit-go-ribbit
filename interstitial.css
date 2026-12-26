@@ -142,13 +142,10 @@ main.light-room {
   pointer-events: none;
 }
 .light-room .lamp { border: 2px dashed transparent; border-radius: .75rem; }
-.light-room .lamp.awaiting-on { border-color: #aaa3d5; }
-.light-room .lamp.drop-ready { border-color: #ffd96b; background: #ffd96b22; }
 .light-room .lamp:focus-visible, .light-room #on-word:focus-visible {
   outline: 3px solid #a393ef;
   outline-offset: 3px;
 }
-#move-instructions { font-size: .85rem; line-height: 1.5; }
 main.light-room { width: min(92%, 34rem); }
 .light-question { line-height: 1.55; text-align: left; }
 #answer-form { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: .5rem; }
