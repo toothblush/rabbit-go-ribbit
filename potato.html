@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Potato tiles · Rabbit Go Ribbit</title>
+  <link rel="stylesheet" href="interstitial.css">
+  <link rel="stylesheet" href="potato-game.css">
+</head>
+<body>
+  <main class="potato-game">
+    <h1>select all potatoes</h1>
+    <p>Choose every tile with a potato.</p>
+    <div id="tiles" class="potato-tiles" aria-label="Picture tiles"></div>
+    <button id="check" type="button">check</button>
+    <p id="potato-status" role="status"></p>
+    <a id="potato-next" href="apply/index.html" hidden>continue to the form →</a>
+    <noscript><p><a href="apply/index.html">Continue to the form</a>.</p></noscript>
+  </main>
+  <script>
+    var pictures = [
+      ['notpotato (2).jpg', false], ['potato (3).jpg', true], ['notpotato (5).jpg', false],
+      ['potato (1).jpg', true], ['notpotato (1).jpg', false], ['potato (4).jpg', true],
+      ['notpotato (3).jpg', false], ['potato (2).jpg', true], ['notpotato (4).jpg', false]
+    ];
+    var tiles = document.getElementById('tiles');
+    var selected = new Set();
+    var solved = false;
+    pictures.forEach(function(picture, index) {
+      var button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'potato-tile';
+      button.setAttribute('aria-label', 'Image ' + (index + 1));
+      button.setAttribute('aria-pressed', 'false');
+      var image = document.createElement('img');
+      image.src = 'images/potato/' + encodeURIComponent(picture[0]);
+      image.alt = '';
+      image.decoding = 'sync';
+      var check = document.createElement('span');
+      check.className = 'tile-check';
+      check.setAttribute('aria-hidden', 'true');
+      check.textContent = '✓';
+      button.appendChild(image);
+      button.appendChild(check);
+      button.addEventListener('click', function() {
+        if (solved) return;
+        if (selected.has(index)) selected.delete(index); else selected.add(index);
+        button.setAttribute('aria-pressed', String(selected.has(index)));
+        document.getElementById('potato-status').textContent = '';
+      });
+      tiles.appendChild(button);
+    });
+    document.getElementById('check').addEventListener('click', function() {
+      var correct = pictures.every(function(picture, index) { return selected.has(index) === picture[1]; });
+      solved = correct;
+      document.getElementById('potato-status').textContent = correct ? 'all potatoes found!' : 'try again';
+      document.getElementById('potato-next').hidden = !correct;
+    });
+  </script>
+</body>
+</html>
