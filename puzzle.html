@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Star puzzle · Rabbit Go Ribbit</title>
+  <link rel="stylesheet" href="interstitial.css">
+</head>
+<body>
+  <main>
+    <h1>little star puzzle</h1>
+    <p>pick the star to continue</p>
+    <div class="choices">
+      <button type="button" aria-label="Diamond">&#9671;</button>
+      <button type="button" aria-label="Star" data-star="true">&#9734;</button>
+      <button type="button" aria-label="Circle">&#9675;</button>
+    </div>
+    <p id="message" role="status"></p>
+    <noscript>JavaScript is needed for the puzzle. <a href="word-run.html">Continue to the form</a>.</noscript>
+  </main>
+  <script>
+    document.querySelectorAll('.choices button').forEach(function(button) {
+      button.addEventListener('click', function() {
+        if (button.dataset.star === 'true') {
+          window.location.href = 'word-run.html';
+        } else {
+          document.getElementById('message').textContent = 'try the star!';
+        }
+      });
+    });
+  </script>
+</body>
+</html>

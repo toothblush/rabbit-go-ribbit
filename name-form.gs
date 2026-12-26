@@ -3,7 +3,8 @@ function doPost(e) {
   var name = String(e.parameter.name || '').trim();
   var word = String(e.parameter.word || '').trim();
   var image = String(e.parameter.image || '').trim();
-  if (!name || name.length > 100 || !word || word.length > 100 || !isDrawing(image)) {
+  var comments = String(e.parameter.comments || '').trim();
+  if (!name || name.length > 100 || !word || word.length > 100 || comments.length > 2000 || !isDrawing(image)) {
     return jsonResponse({ ok: false });
   }
   var lock = LockService.getScriptLock();
@@ -14,15 +15,15 @@ function doPost(e) {
     var sheet = spreadsheet.getSheetByName('Names');
     if (!sheet) {
       sheet = spreadsheet.insertSheet('Names');
-      sheet.appendRow(['Timestamp', 'Name', 'Word suggestion', 'Pixel image PNG']);
+      sheet.appendRow(['Timestamp', 'Name', 'Word suggestion', 'Pixel image PNG', 'Comments questions concerns']);
     } else {
-      var headers = ['Timestamp', 'Name', 'Word suggestion', 'Pixel image PNG'];
+      var headers = ['Timestamp', 'Name', 'Word suggestion', 'Pixel image PNG', 'Comments questions concerns'];
       headers.forEach(function(header, index) {
         var cell = sheet.getRange(1, index + 1);
         if (!cell.getValue()) cell.setValue(header);
       });
     }
-    sheet.appendRow([new Date(), "'" + name, "'" + word, "'" + image]);
+    sheet.appendRow([new Date(), "'" + name, "'" + word, "'" + image, comments ? "'" + comments : ""]);
     SpreadsheetApp.flush();
     return jsonResponse({ ok: true });
   } catch (error) {

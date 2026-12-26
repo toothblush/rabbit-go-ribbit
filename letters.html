@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mini crossword · Rabbit Go Ribbit</title>
+  <link rel="stylesheet" href="interstitial.css">
+</head>
+<body>
+  <main class="crossword">
+    <h1>complete the crossword</h1>
+    <div id="grid" class="crossword-grid" aria-label="Crossword grid"></div>
+    <div class="crossword-clues">
+      <section><h2>across</h2><div id="across"></div></section>
+    </div>
+    <button id="clear" type="button">clear grid</button>
+    <p id="crossword-status" role="status"></p>
+    <section id="reveal" hidden>
+      <img class="reveal-image" data-src="https://static.wikia.nocookie.net/characterprofile/images/e/e6/Light_Yagami.png/revision/latest/scale-to-width-down/1000?cb=20160111184904" alt="Light Yagami">
+      <p><a href="apply/index.html">continue to the form →</a></p>
+    </section>
+    <noscript><p>The crossword needs JavaScript. <a href="apply/index.html">Continue to the form</a>.</p></noscript>
+  </main>
+  <script>
+    var words = [
+      { n: 1, r: 0, c: 1, dir: 'across', word: 'MENU', clue: 'A list of food at a restaurant' },
+      { n: 2, r: 1, c: 4, dir: 'across', word: 'RAIN', clue: 'Water falling from clouds' },
+      { n: 3, r: 2, c: 1, dir: 'across', word: 'TEAM', clue: 'A group of players' },
+      { n: 4, r: 3, c: 4, dir: 'across', word: 'OWL', clue: 'A bird that hoots' },
+      { n: 5, r: 4, c: 1, dir: 'across', word: 'SWIM', clue: 'Move through water' }
+    ];
+    var cells = {};
+    var grid = document.getElementById('grid');
+    var active = null;
+    function key(r,c) { return r + ',' + c; }
+    words.forEach(function(entry) {
+      entry.keys = [];
+      for (var i=0; i<entry.word.length; i++) {
+        var r = entry.r + (entry.dir === 'down' ? i : 0);
+        var c = entry.c + (entry.dir === 'across' ? i : 0);
+        var k = key(r,c);
+        if (!cells[k]) cells[k] = { r:r, c:c, letter:entry.word[i], entries:[] };
+        cells[k].entries.push(entry);
+        entry.keys.push(k);
+      }
+    });
+    function highlight(entry) {
+      active = entry;
+      Object.keys(cells).forEach(function(k) {
+        cells[k].input.parentElement.classList.toggle('active', entry.keys.indexOf(k) !== -1);
+      });
+    }
+    function focusKey(k) { if (cells[k]) cells[k].input.focus(); }
+    function update() {
+      var complete = Object.keys(cells).every(function(k) { return cells[k].input.value === cells[k].letter; });
+      var reveal = document.getElementById('reveal');
+      reveal.hidden = !complete;
+      if (complete) {
+        var image = reveal.querySelector('img');
+        if (!image.getAttribute('src')) image.src = image.dataset.src;
+      }
+      document.getElementById('crossword-status').textContent = complete ? 'crossword complete!' : '';
+    }
+    for (var r=0; r<5; r++) for (var c=0; c<8; c++) {
+      var k = key(r,c), cell = cells[k];
+      if (!cell) {
+        var blank = document.createElement('span');
+        blank.className = 'crossword-block';
+        grid.appendChild(blank);
+        continue;
+      }
+      var square = document.createElement('div');
+      square.className = 'crossword-square';
+      var start = words.find(function(w) { return w.r === r && w.c === c; });
+      if (start) {
+        var number = document.createElement('span');
+        number.className = 'clue-number';
+        number.textContent = start.n;
+        square.appendChild(number);
+      }
+      if (c === 4) square.classList.add('center-letter');
+      var input = document.createElement('input');
+      input.type = 'text';
+      input.maxLength = 1;
+      input.autocomplete = 'off';
+      input.setAttribute('aria-label', 'Row ' + (r+1) + ', column ' + (c+1));
+      cell.input = input;
+      square.appendChild(input);
+      grid.appendChild(square);
+      (function(k,cell,input) {
+        input.addEventListener('focus', function() {
+          if (!active || cell.entries.indexOf(active) === -1) highlight(cell.entries[0]);
+          input.select();
+        });
+        input.addEventListener('input', function() {
+          input.value = input.value.toUpperCase().replace(/[^A-Z]/g,'').slice(-1);
+          update();
+          if (input.value && active) {
+            var next = active.keys[active.keys.indexOf(k)+1];
+            if (next) focusKey(next);
+          }
+        });
+        input.addEventListener('keydown', function(event) {
+          var dir = event.key === 'ArrowRight' || event.key === 'ArrowLeft' ? 'across' :
+            event.key === 'ArrowDown' || event.key === 'ArrowUp' ? 'down' : '';
+          if (dir) {
+            var entry = cell.entries.find(function(w) { return w.dir === dir; });
+            if (!entry) return;
+            event.preventDefault();
+            highlight(entry);
+            var step = event.key === 'ArrowLeft' || event.key === 'ArrowUp' ? -1 : 1;
+            focusKey(entry.keys[entry.keys.indexOf(k)+step]);
+          } else if (event.key === 'Backspace' && !input.value && active) {
+            event.preventDefault();
+            focusKey(active.keys[active.keys.indexOf(k)-1]);
+          }
+        });
+      })(k,cell,input);
+    }
+    words.forEach(function(entry) {
+      var button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'clue-button';
+      button.textContent = entry.n + '. ' + entry.clue + ' (' + entry.word.length + ')';
+      button.addEventListener('click', function() {
+        highlight(entry);
+        focusKey(entry.keys[0]);
+      });
+      document.getElementById(entry.dir).appendChild(button);
+    });
+    document.getElementById('clear').addEventListener('click', function() {
+      Object.keys(cells).forEach(function(k) { cells[k].input.value = ''; });
+      update();
+    });
+    update();
+  </script>
+</body>
+</html>

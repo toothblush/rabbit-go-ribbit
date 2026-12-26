@@ -1,0 +1,136 @@
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  font-family: Verdana, sans-serif;
+  color: #252044;
+  background: #f5f1ff;
+}
+main {
+  box-sizing: border-box;
+  width: min(90%, 24rem);
+  padding: 1.5rem;
+  text-align: center;
+  background: #fff;
+  border: 3px ridge #aaa3d5;
+}
+h1 { margin: 0 0 1rem; font: bold 1.2rem "Courier New", monospace; }
+button, .confirm-box {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+button {
+  padding: .55rem .9rem;
+  border: 2px outset #e8e0ff;
+  background: linear-gradient(#fff, #c8bfff);
+}
+.confirm-box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  margin: 1rem 0;
+}
+.choices { display: flex; justify-content: center; gap: .65rem; }
+.choices button { min-width: 3rem; font-size: 1.6rem; }
+#message { min-height: 1.4em; }
+
+.answer-list { display: flex; justify-content: center; flex-wrap: wrap; gap: .5rem; }
+.sequence { font: bold 1.3rem "Courier New", monospace; letter-spacing: .1em; }
+.reveal-image { display: block; width: 100%; max-width: 20rem; height: auto; margin: 1rem auto; }
+
+main.crossword { width: min(94%, 38rem); }
+.crossword-grid {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 2.7rem));
+  justify-content: center;
+  margin: 1rem 0;
+}
+.crossword-square, .crossword-block { aspect-ratio: 1; }
+.crossword-block { background: #62578c; }
+.crossword-square {
+  position: relative;
+  box-sizing: border-box;
+  border: 1px solid #8277ad;
+  background: #fff;
+}
+.crossword-square.center-letter { background: #e2ddff; }
+.crossword-square.active { background: #c9faff; }
+.crossword-square.center-letter.active { background: #c4b7f1; }
+.crossword-square input {
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  padding: .4rem 0 0;
+  border: 0;
+  background: transparent;
+  color: #252044;
+  text-align: center;
+  font: bold 1.15rem Verdana, sans-serif;
+  text-transform: uppercase;
+}
+.crossword-square input:focus { outline: 2px solid #6840ca; outline-offset: -2px; }
+.clue-number {
+  position: absolute;
+  top: 1px;
+  font: bold .55rem Verdana, sans-serif;
+  pointer-events: none;
+}
+.clue-number { left: 2px; }
+
+.crossword-clues { text-align: left; }
+.crossword-clues #across { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .2rem 1rem; }
+.crossword-clues h2 { font: bold 1rem "Courier New", monospace; margin: .5rem 0; }
+.clue-button {
+  display: block;
+  width: 100%;
+  padding: .3rem;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  font-size: .85rem;
+}
+.clue-button:hover, .clue-button:focus-visible { background: #e2ddff; }
+
+
+@media (max-width: 420px) { .crossword-clues #across { grid-template-columns: 1fr; } }
+
+
+main.light-room {
+  width: min(92%, 28rem);
+  background: #fff9df;
+  transition: background-color .2s, color .2s;
+}
+.light-room .lamp {
+  display: grid;
+  place-items: center;
+  min-height: 11rem;
+}
+.light-room .bulb { fill: #ffe99a; }
+.light-room .filament { stroke: #a36521; }
+.light-room .rays { opacity: 1; }
+.light-room .bulb, .light-room .rays { transition: fill .2s, opacity .2s; }
+.light-room[data-light="off"] { background: #292641; color: #f2edff; }
+.light-room[data-light="off"] .bulb { fill: #827d9a; }
+.light-room[data-light="off"] .filament { stroke: #51466d; }
+.light-room[data-light="off"] .rays { opacity: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .light-room, .light-room .bulb, .light-room .rays { transition: none; }
+}
+.light-room { position: relative; }
+.light-room .travelling-word {
+  position: absolute;
+  z-index: 2;
+  font: inherit;
+  line-height: normal;
+  white-space: nowrap;
+  pointer-events: none;
+}
+main.light-room { width: min(92%, 34rem); }
+.light-question { line-height: 1.55; text-align: left; }
+#answer-form { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: .5rem; }
+#answer { width: 5rem; padding: .4rem; font: inherit; }
+#answer-status { min-height: 1.4em; }
+.light-label { min-height: 1.4em; margin: .25rem 0 1rem; }

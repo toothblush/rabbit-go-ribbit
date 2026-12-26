@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1572" height="872" viewBox="0 0 360 200"><title>ambulance — pearl arcade illustration</title>
+<defs>
+  <linearGradient id="pearl" x1="0" y1="0" x2=".85" y2="1">
+    <stop stop-color="#fff9ff"/><stop offset=".24" stop-color="#ded4ff"/>
+    <stop offset=".49" stop-color="#b6a4ed"/><stop offset=".53" stop-color="#eee8ff"/>
+    <stop offset=".77" stop-color="#c2b4f4"/><stop offset="1" stop-color="#8d7bcb"/>
+  </linearGradient>
+  <linearGradient id="aqua" x1="0" y1="0" x2=".8" y2="1">
+    <stop stop-color="#e9ffff"/><stop offset=".25" stop-color="#a7edf2"/>
+    <stop offset=".49" stop-color="#65c9df"/><stop offset=".52" stop-color="#c9f8fa"/>
+    <stop offset=".8" stop-color="#63bdd6"/><stop offset="1" stop-color="#5486b9"/>
+  </linearGradient>
+  <linearGradient id="rose" x1="0" y1="0" x2=".8" y2="1">
+    <stop stop-color="#fff1fb"/><stop offset=".27" stop-color="#f7c3e1"/>
+    <stop offset=".49" stop-color="#e88bbd"/><stop offset=".53" stop-color="#ffe0f0"/>
+    <stop offset=".8" stop-color="#dc88bf"/><stop offset="1" stop-color="#a765ab"/>
+  </linearGradient>
+  <linearGradient id="silver" x1="0" y1="0" x2="0" y2="1">
+    <stop stop-color="#ffffff"/><stop offset=".26" stop-color="#dce9fa"/>
+    <stop offset=".49" stop-color="#8898bf"/><stop offset=".51" stop-color="#f7fcff"/>
+    <stop offset=".75" stop-color="#b9bce3"/><stop offset="1" stop-color="#766ca5"/>
+  </linearGradient>
+  <radialGradient id="ocean" cx=".3" cy=".22" r=".85">
+    <stop stop-color="#e8ffff"/><stop offset=".28" stop-color="#91e3ec"/>
+    <stop offset=".65" stop-color="#63b6db"/><stop offset="1" stop-color="#6d75bf"/>
+  </radialGradient>
+  <radialGradient id="planet" cx=".3" cy=".22" r=".85">
+    <stop stop-color="#fff1fb"/><stop offset=".27" stop-color="#efb2db"/>
+    <stop offset=".65" stop-color="#bd91df"/><stop offset="1" stop-color="#806fba"/>
+  </radialGradient>
+  <g id="spark" stroke="none">
+    <path d="M0 -12 C1 -4 3 -2 9 0 C3 1 1 4 0 12 C-1 4 -3 1 -9 0 C-3 -2 -1 -4 0 -12Z" fill="#fffaff"/>
+    <path d="M0 -8 Q1 -1 6 0 Q1 1 0 8 Q-1 1 -6 0 Q-1 -1 0 -8Z" fill="#e1d4ff"/>
+  </g>
+</defs><g stroke="#49406c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+  <path fill="url(#pearl)" d="M8 10 H229 Q235 10 235 17 V43 H281 Q287 43 291 50 L318 87
+    L351 103 Q356 106 356 112 V165 Q356 171 350 171 H9 Q4 171 4 165 V17 Q4 10 8 10Z"/>
+  <path fill="url(#silver)" d="M5 148 H355 V165 Q355 171 349 171 H10 Q5 171 5 165Z"/>
+  <path fill="url(#rose)" d="M5 109 H355 V124 H5Z"/>
+  <path d="M235 45 V148" fill="none" stroke="#8b80b5" stroke-width="2"/>
+  <path fill="url(#aqua)" d="M245 53 H280 Q283 53 286 58 L307 87 H245Z"/>
+  <path d="M252 59 H276" fill="none" stroke="#eaffff" stroke-width="2"/>
+  <path fill="url(#silver)" d="M245 97 H260 Q263 97 263 100 H245Z" stroke-width="1.5"/>
+  <path fill="url(#aqua)" d="M67 34 H78 V50 L92 42 98 52 84 60 98 68 92 78 78 70 V86 H67 V70
+    L53 78 47 68 61 60 47 52 53 42 67 50Z" stroke-width="2"/>
+  <path d="M73 44 V76 M76 49 Q66 55 75 61 Q81 65 71 71" fill="none" stroke="#f6ffff" stroke-width="2"/>
+  <path fill="url(#rose)" d="M14 4 H30 V12 H14Z M204 4 H220 V12 H204Z"/>
+  <path fill="url(#silver)" d="M8 92 H224 V99 H8Z" stroke-width="1.5"/>
+  <g fill="#615482" stroke-width="3">
+    <circle cx="71" cy="166" r="27"/><circle cx="286" cy="166" r="27"/>
+  </g>
+  <g fill="url(#silver)" stroke-width="2"><circle cx="71" cy="166" r="17"/><circle cx="286" cy="166" r="17"/></g>
+  <g fill="url(#aqua)" stroke-width="1.5"><circle cx="71" cy="166" r="7"/><circle cx="286" cy="166" r="7"/></g>
+  <path d="M15 22 H173" fill="none" stroke="#fff7ff" stroke-width="3"/>
+  <use href="#spark" transform="translate(185 37) scale(.65)"/>
+</g></svg>
