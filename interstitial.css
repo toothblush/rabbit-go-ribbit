@@ -120,14 +120,35 @@ main.light-room {
   .light-room, .light-room .bulb, .light-room .rays { transition: none; }
 }
 .light-room { position: relative; }
-.light-room .travelling-word {
-  position: absolute;
-  z-index: 2;
+.light-room #on-word, .dragged-on {
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background: none;
   font: inherit;
-  line-height: normal;
-  white-space: nowrap;
+  color: inherit;
+  line-height: inherit;
+}
+.light-room #on-word {
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.light-room #on-word.dragging { opacity: 0; cursor: grabbing; }
+.light-room #on-word:disabled { cursor: default; }
+.dragged-on {
+  position: fixed;
+  z-index: 10;
   pointer-events: none;
 }
+.light-room .lamp { border: 2px dashed transparent; border-radius: .75rem; }
+.light-room .lamp.awaiting-on { border-color: #aaa3d5; }
+.light-room .lamp.drop-ready { border-color: #ffd96b; background: #ffd96b22; }
+.light-room .lamp:focus-visible, .light-room #on-word:focus-visible {
+  outline: 3px solid #a393ef;
+  outline-offset: 3px;
+}
+#move-instructions { font-size: .85rem; line-height: 1.5; }
 main.light-room { width: min(92%, 34rem); }
 .light-question { line-height: 1.55; text-align: left; }
 #answer-form { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: .5rem; }

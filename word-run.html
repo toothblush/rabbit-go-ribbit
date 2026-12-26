@@ -9,14 +9,15 @@
 <body>
   <main class="light-room" data-light="off">
     <h1>moon bulbs</h1>
-    <p class="light-question">How many electricians does it take to turn a lightbulb <span id="on-word">on</span>? The moon lighting committee starts with 91 electricians, numbered from 1 to 91. Electricians numbered with a multiple of 4 are assigned to the silver bulbs. Of the remaining electricians, those numbered with a multiple of 5 get lost. Those numbered with a multiple of 7 are then sent to paint gold bulbs. Finally, everyone whose digits add up to 9 is sent home. How many electricians are left to turn it on?</p>
+    <p class="light-question">How many electricians does it take to turn a lightbulb <button id="on-word" type="button" aria-describedby="move-instructions" aria-pressed="false">on</button>? The moon lighting committee starts with 91 electricians, numbered from 1 to 91. Electricians numbered with a multiple of 4 are assigned to the silver bulbs. Of the remaining electricians, those numbered with a multiple of 5 get lost. Those numbered with a multiple of 7 are then sent to paint gold bulbs. Finally, everyone whose digits add up to 9 is sent home. How many electricians are left to turn it on?</p>
     <form id="answer-form">
       <label for="answer">your answer</label>
       <input id="answer" type="number" min="0" step="1" inputmode="numeric">
       <button type="submit">check</button>
     </form>
     <p id="answer-status" role="status"></p>
-    <div class="lamp" aria-hidden="true">
+    <p id="move-instructions">Drag “on” onto the light bulb to turn it on. With a keyboard, select “on”, then activate the bulb. Press Escape to cancel.</p>
+    <div id="lamp" class="lamp" role="button" tabindex="0" aria-label="Light bulb: off" aria-describedby="move-instructions">
       <svg viewBox="0 0 120 144" width="120" height="144">
         <g class="rays" fill="none" stroke="#ffd96b" stroke-width="4" stroke-linecap="round">
           <path d="M60 3v10 M20 18l7 8 M5 53h11 M100 18l-7 8 M115 53h-11"/>
@@ -37,50 +38,112 @@
   </main>
   <script>
     var room = document.querySelector('.light-room');
-    var original = document.getElementById('on-word');
+    var onButton = document.getElementById('on-word');
+    var lamp = document.getElementById('lamp');
+    var bulb = lamp.querySelector('svg');
     var target = document.getElementById('on-target');
-    var skip = document.getElementById('skip');
     var moveStatus = document.getElementById('move-status');
     var next = document.getElementById('next');
-    var step = 0, total = 12, traveller = null, point = null, frame = 0;
-    function localRect(element) {
-      var r = element.getBoundingClientRect(), p = room.getBoundingClientRect();
-      return { x:r.left-p.left-room.clientLeft, y:r.top-p.top-room.clientTop, width:r.width, height:r.height };
+    var skip = document.getElementById('skip');
+    var drag = null, selected = false, complete = false;
+
+    function setSelected(value) {
+      selected = value;
+      onButton.setAttribute('aria-pressed', String(value));
+      lamp.classList.toggle('awaiting-on', value);
     }
-    function place(p) {
-      point = p;
-      traveller.style.left = p.x + 'px';
-      traveller.style.top = p.y + 'px';
+    function finish() {
+      if (complete) return;
+      complete = true;
+      clearDrag();
+      setSelected(false);
+      room.dataset.light = 'on';
+      lamp.setAttribute('aria-label', 'Light bulb: on');
+      lamp.setAttribute('aria-disabled', 'true');
+      onButton.disabled = true;
+      skip.disabled = true;
+      target.style.visibility = 'visible';
+      moveStatus.textContent = 'the light is on!';
+      next.hidden = false;
+      next.focus();
     }
-    function destination() {
-      var a = localRect(original), b = localRect(target), w = localRect(traveller);
-      var t = step / total;
-      return {
-        x: a.x + (b.x - a.x) * t,
-        y: (a.y + (a.height-w.height)/2) * (1-t) + (b.y + (b.height-w.height)/2) * t
-      };
+    function overBulb(x, y) {
+      var bounds = bulb.getBoundingClientRect();
+      return x >= bounds.left && x <= bounds.right && y >= bounds.top && y <= bounds.bottom;
     }
-    function animateWord() {
-      cancelAnimationFrame(frame);
-      var from = { x:point.x, y:point.y }, to = destination();
-      var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      var duration = reduced ? 120 : 260, began = performance.now();
-      function tick(now) {
-        var t = Math.min(1, (now-began)/duration);
-        var ease = reduced ? t : t*t*(3-2*t);
-        place({ x:from.x+(to.x-from.x)*ease, y:from.y+(to.y-from.y)*ease });
-        if (t < 1) frame = requestAnimationFrame(tick);
-        else if (step === total) {
-          traveller.remove();
-          traveller = null;
-          target.style.visibility = 'visible';
-          room.dataset.light = 'on';
-          moveStatus.textContent = 'the light is on!';
-          next.hidden = false;
-        }
-      }
-      frame = requestAnimationFrame(tick);
+    function moveDrag(event) {
+      drag.ghost.style.left = (event.clientX - drag.offsetX) + 'px';
+      drag.ghost.style.top = (event.clientY - drag.offsetY) + 'px';
+      lamp.classList.toggle('drop-ready', overBulb(event.clientX, event.clientY));
     }
+    function clearDrag() {
+      if (!drag) return;
+      var pointerId = drag.pointerId;
+      drag.ghost.remove();
+      drag = null;
+      onButton.classList.remove('dragging');
+      lamp.classList.remove('drop-ready');
+      if (onButton.hasPointerCapture(pointerId)) onButton.releasePointerCapture(pointerId);
+    }
+    onButton.addEventListener('pointerdown', function(event) {
+      if (complete || drag || !event.isPrimary || event.button !== 0) return;
+      event.preventDefault();
+      setSelected(false);
+      var bounds = onButton.getBoundingClientRect();
+      var ghost = onButton.cloneNode(true);
+      ghost.removeAttribute('id');
+      ghost.removeAttribute('aria-describedby');
+      ghost.setAttribute('aria-hidden', 'true');
+      ghost.tabIndex = -1;
+      ghost.className = 'dragged-on';
+      var textStyle = window.getComputedStyle(onButton);
+      ghost.style.font = textStyle.font;
+      ghost.style.lineHeight = textStyle.lineHeight;
+      ghost.style.color = textStyle.color;
+      document.body.appendChild(ghost);
+      drag = { pointerId:event.pointerId, ghost:ghost,
+        offsetX:event.clientX-bounds.left, offsetY:event.clientY-bounds.top };
+      onButton.setPointerCapture(event.pointerId);
+      onButton.classList.add('dragging');
+      moveStatus.textContent = 'Drop “on” onto the bulb.';
+      moveDrag(event);
+    });
+    onButton.addEventListener('pointermove', function(event) {
+      if (drag && event.pointerId === drag.pointerId) moveDrag(event);
+    });
+    onButton.addEventListener('pointerup', function(event) {
+      if (!drag || event.pointerId !== drag.pointerId) return;
+      var success = overBulb(event.clientX, event.clientY);
+      clearDrag();
+      if (success) finish();
+      else moveStatus.textContent = 'Try again: drag “on” onto the bulb.';
+    });
+    function cancelDrag() {
+      if (!drag && !selected) return;
+      clearDrag();
+      setSelected(false);
+      moveStatus.textContent = 'Cancelled. Drag “on” onto the bulb to try again.';
+    }
+    onButton.addEventListener('pointercancel', cancelDrag);
+    onButton.addEventListener('lostpointercapture', cancelDrag);
+    window.addEventListener('blur', cancelDrag);
+    window.addEventListener('keydown', function(event) {
+      if (event.key === 'Escape') cancelDrag();
+    });
+    onButton.addEventListener('click', function(event) {
+      // Keyboard activation generates a click with no pointer click count.
+      if (complete || event.detail !== 0) return;
+      setSelected(!selected);
+      moveStatus.textContent = selected ? '“on” selected. Activate the bulb to turn it on.' : '';
+      if (selected) lamp.focus();
+    });
+    lamp.addEventListener('keydown', function(event) {
+      if (event.key !== 'Enter' && event.key !== ' ') return;
+      event.preventDefault();
+      if (selected) finish();
+      else if (!complete) moveStatus.textContent = 'Select “on” first, then activate the bulb.';
+    });
+    skip.addEventListener('click', finish);
     document.getElementById('answer-form').addEventListener('submit', function(event) {
       event.preventDefault();
       var answer = document.getElementById('answer').value;
@@ -88,25 +151,6 @@
         ? 'Correct. The electricians are accounted for.'
         : 'The count seems off. Try again.';
     });
-    skip.addEventListener('click', function() {
-      if (step >= total) return;
-      if (!traveller) {
-        var a = localRect(original);
-        traveller = document.createElement('span');
-        traveller.className = 'travelling-word';
-        traveller.textContent = 'on';
-        traveller.setAttribute('aria-hidden','true');
-        room.appendChild(traveller);
-        var w = localRect(traveller);
-        place({ x:a.x, y:a.y+(a.height-w.height)/2 });
-        original.style.visibility = 'hidden';
-        target.style.visibility = 'hidden';
-      }
-      step++;
-      if (step === total) skip.disabled = true;
-      animateWord();
-    });
-    window.addEventListener('resize', function() { if (traveller) animateWord(); });
   </script>
 </body>
 </html>
