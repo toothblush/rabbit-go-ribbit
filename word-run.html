@@ -45,6 +45,34 @@
     var next = document.getElementById('next');
     var skip = document.getElementById('skip');
     var drag = null, selected = false, complete = false;
+    var skipStep = 0, skipTotal = 12, skipFrame = 0;
+    var wordOffset = { x:0, y:0 };
+
+    function placeWord(point) {
+      wordOffset = point;
+      onButton.style.transform = 'translate(' + point.x + 'px, ' + point.y + 'px)';
+    }
+    function animateSkip() {
+      cancelAnimationFrame(skipFrame);
+      var start = { x:wordOffset.x, y:wordOffset.y };
+      var wordBounds = onButton.getBoundingClientRect();
+      var bulbBounds = bulb.getBoundingClientRect();
+      var progress = skipStep / skipTotal;
+      var destination = {
+        x: (bulbBounds.left + bulbBounds.width/2 - wordBounds.left + start.x - wordBounds.width/2) * progress,
+        y: (bulbBounds.top + bulbBounds.height/2 - wordBounds.top + start.y - wordBounds.height/2) * progress
+      };
+      var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var began = performance.now();
+      function tick(now) {
+        var t = reduced ? 1 : Math.min(1, (now-began)/400);
+        var ease = t*t*(3-2*t);
+        placeWord({ x:start.x+(destination.x-start.x)*ease, y:start.y+(destination.y-start.y)*ease });
+        if (t < 1) skipFrame = requestAnimationFrame(tick);
+        else if (skipStep === skipTotal) finish();
+      }
+      skipFrame = requestAnimationFrame(tick);
+    }
 
     function setSelected(value) {
       selected = value;
@@ -53,12 +81,14 @@
     function finish() {
       if (complete) return;
       complete = true;
+      cancelAnimationFrame(skipFrame);
       clearDrag();
       setSelected(false);
       room.dataset.light = 'on';
       lamp.setAttribute('aria-label', 'Light bulb: on');
       lamp.setAttribute('aria-disabled', 'true');
       onButton.disabled = true;
+      onButton.style.visibility = 'hidden';
       skip.disabled = true;
       target.style.visibility = 'visible';
       moveStatus.textContent = 'the light is on!';
@@ -84,6 +114,7 @@
     onButton.addEventListener('pointerdown', function(event) {
       if (complete || drag || !event.isPrimary || event.button !== 0) return;
       event.preventDefault();
+      cancelAnimationFrame(skipFrame);
       setSelected(false);
       var bounds = onButton.getBoundingClientRect();
       var ghost = onButton.cloneNode(true);
@@ -133,7 +164,15 @@
       event.preventDefault();
       if (selected) finish();
     });
-    skip.addEventListener('click', finish);
+    skip.addEventListener('click', function() {
+      if (complete || skipStep >= skipTotal) return;
+      cancelDrag();
+      skipStep++;
+      animateSkip();
+    });
+    window.addEventListener('resize', function() {
+      if (!complete && !drag && skipStep > 0) animateSkip();
+    });
     document.getElementById('answer-form').addEventListener('submit', function(event) {
       event.preventDefault();
       var answer = document.getElementById('answer').value;
