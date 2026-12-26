@@ -1,6 +1,6 @@
 # Page 1 participation form
 Page 1 requires a name, word suggestion and 80 x 60 pixel image.
-The Names sheet stores Timestamp, Name, Word suggestion and Pixel image PNG.
+The Names sheet stores Timestamp, Name, Word suggestion, Pixel image PNG and optional Comments questions concerns.
 The image is a PNG data URL stored in a cell. Copy it into pixel-viewer.html
 (open locally) to preview or download the PNG.
 
@@ -11,8 +11,8 @@ The image is a PNG data URL stored in a cell. Copy it into pixel-viewer.html
 4. Choose Deploy > New deployment > Web app. Execute as yourself and allow
    anyone if the form is intended for public visitors.
 5. Deploy, authorize spreadsheet access and copy the URL ending in /exec.
-6. Set scriptUrl in page1.html to that URL and publish the page.
-7. Test a name, word and doodle, then check the Names tab.
+6. Set scriptUrl in apply/index.html to that URL and publish the page.
+7. Test a name, word, doodle and optional comments, then check the Names tab.
 
 For script changes, use Deploy > Manage deployments > Edit > New version and
 deploy again to keep the same URL. Keep the spreadsheet private and tell

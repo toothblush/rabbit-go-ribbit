@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Moon bulbs · Rabbit Go Ribbit</title>
+  <link rel="stylesheet" href="interstitial.css">
+</head>
+<body>
+  <main class="light-room" data-light="off">
+    <h1>moon bulbs</h1>
+    <p class="light-question">How many electricians does it take to turn a lightbulb <span id="on-word">on</span>? The moon lighting committee starts with 91 electricians, numbered from 1 to 91. Electricians numbered with a multiple of 4 are assigned to the silver bulbs. Of the remaining electricians, those numbered with a multiple of 5 get lost. Those numbered with a multiple of 7 are then sent to paint gold bulbs. Finally, everyone whose digits add up to 9 is sent home. How many electricians are left to turn it on?</p>
+    <form id="answer-form">
+      <label for="answer">your answer</label>
+      <input id="answer" type="number" min="0" step="1" inputmode="numeric">
+      <button type="submit">check</button>
+    </form>
+    <p id="answer-status" role="status"></p>
+    <div class="lamp" aria-hidden="true">
+      <svg viewBox="0 0 120 144" width="120" height="144">
+        <g class="rays" fill="none" stroke="#ffd96b" stroke-width="4" stroke-linecap="round">
+          <path d="M60 3v10 M20 18l7 8 M5 53h11 M100 18l-7 8 M115 53h-11"/>
+        </g>
+        <path class="bulb" d="M60 20a38 38 0 0 0-29 62c6 7 10 13 11 23h36c1-10 5-16 11-23A38 38 0 0 0 60 20Z"
+          stroke="#51466d" stroke-width="3"/>
+        <path d="M43 106h34l-3 18-8 7H54l-8-7Z" fill="#aaa3c5" stroke="#51466d" stroke-width="3"/>
+        <path d="m45 111 30-4m-29 12 28-5m-24 12 20-4" fill="none" stroke="#62578c" stroke-width="2"/>
+        <path class="filament" d="m51 101-5-34 9 7 5-10 5 10 9-7-5 34"
+          fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <p class="light-label"><span id="on-target" style="visibility:hidden">on</span></p>
+    <p><button id="skip" type="button">skip to move on</button></p>
+    <p id="move-status" role="status"></p>
+    <a id="next" href="letters.html" hidden>continue →</a>
+    <noscript><p><a href="letters.html">continue to the next game →</a></p></noscript>
+  </main>
+  <script>
+    var room = document.querySelector('.light-room');
+    var original = document.getElementById('on-word');
+    var target = document.getElementById('on-target');
+    var skip = document.getElementById('skip');
+    var moveStatus = document.getElementById('move-status');
+    var next = document.getElementById('next');
+    var step = 0, total = 12, traveller = null, point = null, frame = 0;
+    function localRect(element) {
+      var r = element.getBoundingClientRect(), p = room.getBoundingClientRect();
+      return { x:r.left-p.left-room.clientLeft, y:r.top-p.top-room.clientTop, width:r.width, height:r.height };
+    }
+    function place(p) {
+      point = p;
+      traveller.style.left = p.x + 'px';
+      traveller.style.top = p.y + 'px';
+    }
+    function destination() {
+      var a = localRect(original), b = localRect(target), w = localRect(traveller);
+      var t = step / total;
+      return {
+        x: a.x + (b.x - a.x) * t,
+        y: (a.y + (a.height-w.height)/2) * (1-t) + (b.y + (b.height-w.height)/2) * t
+      };
+    }
+    function animateWord() {
+      cancelAnimationFrame(frame);
+      var from = { x:point.x, y:point.y }, to = destination();
+      var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var duration = reduced ? 120 : 260, began = performance.now();
+      function tick(now) {
+        var t = Math.min(1, (now-began)/duration);
+        var ease = reduced ? t : t*t*(3-2*t);
+        place({ x:from.x+(to.x-from.x)*ease, y:from.y+(to.y-from.y)*ease });
+        if (t < 1) frame = requestAnimationFrame(tick);
+        else if (step === total) {
+          traveller.remove();
+          traveller = null;
+          target.style.visibility = 'visible';
+          room.dataset.light = 'on';
+          moveStatus.textContent = 'the light is on!';
+          next.hidden = false;
+        }
+      }
+      frame = requestAnimationFrame(tick);
+    }
+    document.getElementById('answer-form').addEventListener('submit', function(event) {
+      event.preventDefault();
+      var answer = document.getElementById('answer').value;
+      document.getElementById('answer-status').textContent = answer === '42'
+        ? 'Correct. The electricians are accounted for.'
+        : 'The count seems off. Try again.';
+    });
+    skip.addEventListener('click', function() {
+      if (step >= total) return;
+      if (!traveller) {
+        var a = localRect(original);
+        traveller = document.createElement('span');
+        traveller.className = 'travelling-word';
+        traveller.textContent = 'on';
+        traveller.setAttribute('aria-hidden','true');
+        room.appendChild(traveller);
+        var w = localRect(traveller);
+        place({ x:a.x, y:a.y+(a.height-w.height)/2 });
+        original.style.visibility = 'hidden';
+        target.style.visibility = 'hidden';
+      }
+      step++;
+      if (step === total) skip.disabled = true;
+      animateWord();
+    });
+    window.addEventListener('resize', function() { if (traveller) animateWord(); });
+  </script>
+</body>
+</html>

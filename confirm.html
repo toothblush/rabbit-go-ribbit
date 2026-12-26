@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Confirm · Rabbit Go Ribbit</title>
+  <link rel="stylesheet" href="interstitial.css">
+</head>
+<body>
+  <main>
+    <h1>verify you are human</h1>
+    <form action="puzzle.html">
+      <label class="confirm-box">
+        <input id="confirm" type="checkbox" required> yes
+      </label>
+    </form>
+  </main>
+  <script>
+    document.getElementById('confirm').addEventListener('change', function() {
+      if (this.checked) window.location.href = 'puzzle.html';
+    });
+  </script>
+</body>
+</html>

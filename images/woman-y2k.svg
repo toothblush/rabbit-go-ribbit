@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1039" height="715" viewBox="0 0 520 358"><title>woman — pearl arcade illustration</title>
+<defs>
+  <linearGradient id="pearl" x1="0" y1="0" x2=".85" y2="1">
+    <stop stop-color="#fff9ff"/><stop offset=".24" stop-color="#ded4ff"/>
+    <stop offset=".49" stop-color="#b6a4ed"/><stop offset=".53" stop-color="#eee8ff"/>
+    <stop offset=".77" stop-color="#c2b4f4"/><stop offset="1" stop-color="#8d7bcb"/>
+  </linearGradient>
+  <linearGradient id="aqua" x1="0" y1="0" x2=".8" y2="1">
+    <stop stop-color="#e9ffff"/><stop offset=".25" stop-color="#a7edf2"/>
+    <stop offset=".49" stop-color="#65c9df"/><stop offset=".52" stop-color="#c9f8fa"/>
+    <stop offset=".8" stop-color="#63bdd6"/><stop offset="1" stop-color="#5486b9"/>
+  </linearGradient>
+  <linearGradient id="rose" x1="0" y1="0" x2=".8" y2="1">
+    <stop stop-color="#fff1fb"/><stop offset=".27" stop-color="#f7c3e1"/>
+    <stop offset=".49" stop-color="#e88bbd"/><stop offset=".53" stop-color="#ffe0f0"/>
+    <stop offset=".8" stop-color="#dc88bf"/><stop offset="1" stop-color="#a765ab"/>
+  </linearGradient>
+  <linearGradient id="silver" x1="0" y1="0" x2="0" y2="1">
+    <stop stop-color="#ffffff"/><stop offset=".26" stop-color="#dce9fa"/>
+    <stop offset=".49" stop-color="#8898bf"/><stop offset=".51" stop-color="#f7fcff"/>
+    <stop offset=".75" stop-color="#b9bce3"/><stop offset="1" stop-color="#766ca5"/>
+  </linearGradient>
+  <radialGradient id="ocean" cx=".3" cy=".22" r=".85">
+    <stop stop-color="#e8ffff"/><stop offset=".28" stop-color="#91e3ec"/>
+    <stop offset=".65" stop-color="#63b6db"/><stop offset="1" stop-color="#6d75bf"/>
+  </radialGradient>
+  <radialGradient id="planet" cx=".3" cy=".22" r=".85">
+    <stop stop-color="#fff1fb"/><stop offset=".27" stop-color="#efb2db"/>
+    <stop offset=".65" stop-color="#bd91df"/><stop offset="1" stop-color="#806fba"/>
+  </radialGradient>
+  <g id="spark" stroke="none">
+    <path d="M0 -12 C1 -4 3 -2 9 0 C3 1 1 4 0 12 C-1 4 -3 1 -9 0 C-3 -2 -1 -4 0 -12Z" fill="#fffaff"/>
+    <path d="M0 -8 Q1 -1 6 0 Q1 1 0 8 Q-1 1 -6 0 Q-1 -1 0 -8Z" fill="#e1d4ff"/>
+  </g>
+</defs><g stroke="#49406c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+  <path fill="url(#pearl)" d="M227 104 Q212 128 193 127 Q148 116 100 74 L60 39
+    L46 12 Q43 7 40 10 L46 29 L28 8 Q24 4 22 8 L37 32 L15 13 Q9 9 10 15 L28 36
+    L8 27 Q3 25 3 29 Q11 42 37 49 Q91 112 165 140 Q197 148 209 155
+    L210 222 Q193 240 166 224 Q120 202 94 228 Q76 247 58 307 L48 325
+    L43 314 Q40 306 36 311 Q33 317 38 339 Q43 353 54 352 Q68 352 77 328
+    L106 266 Q118 244 136 249 Q174 280 203 286 Q228 293 260 261
+    Q292 293 317 286 Q346 280 384 249 Q402 244 414 266 L443 328 Q452 352 466 352
+    Q477 353 482 339 Q487 317 484 311 Q480 306 477 314 L472 325 L462 307
+    Q444 247 426 228 Q400 202 354 224 Q327 240 310 222 L311 155 Q323 148 355 140
+    Q429 112 483 49 Q509 42 517 29 Q517 25 512 27 L492 36 L510 15 Q511 9 505 13
+    L483 32 L498 8 Q496 4 492 8 L474 29 L480 10 Q477 7 474 12 L460 39 L420 74
+    Q372 116 327 127 Q308 128 293 104Z"/>
+  <ellipse cx="260" cy="65" rx="48" ry="53" fill="url(#rose)" stroke-width="3.5"/>
+  <path d="M220 57 Q224 20 258 17 Q282 15 296 38" fill="none" stroke="#fff0fb" stroke-width="3.5"/>
+  <path d="M231 60 Q239 51 248 59 Q239 68 231 60Z M272 59 Q281 51 289 60 Q281 68 272 59Z"
+    fill="#fff7ff" stroke-width="1.8"/>
+  <circle cx="240" cy="59" r="3.5" fill="#49406c" stroke="none"/><circle cx="280" cy="59" r="3.5" fill="#49406c" stroke="none"/>
+  <path d="M250 82 Q260 89 270 82" fill="none" stroke-width="2"/>
+  <g fill="url(#rose)" stroke="#9b73b1" stroke-width="2">
+    <path d="M227 149 Q225 129 241 129 Q257 130 256 148 Q254 166 239 168 Q229 165 227 149Z"/>
+    <path d="M293 149 Q295 129 279 129 Q263 130 264 148 Q266 166 281 168 Q291 165 293 149Z"/>
+  </g>
+  <path d="M244 154 Q235 154 235 146 Q235 139 241 139 Q247 139 246 146 M276 154 Q285 154 285 146 Q285 139 279 139 Q273 139 274 146"
+    fill="none" stroke="#9b73b1" stroke-width="2"/>
+  <ellipse cx="260" cy="211" rx="23" ry="25" fill="url(#aqua)" stroke-width="2.5"/>
+  <path d="M73 64 Q108 105 153 125 M447 64 Q412 105 367 125" fill="none" stroke="#f8f4ff" stroke-width="3"/>
+  <use href="#spark" transform="translate(283 32) scale(.65)"/>
+</g></svg>

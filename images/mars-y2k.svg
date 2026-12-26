@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="625" height="482" viewBox="0 0 625 482"><title>mars — pearl arcade illustration</title>
+<defs>
+  <linearGradient id="pearl" x1="0" y1="0" x2=".85" y2="1">
+    <stop stop-color="#fff9ff"/><stop offset=".24" stop-color="#ded4ff"/>
+    <stop offset=".49" stop-color="#b6a4ed"/><stop offset=".53" stop-color="#eee8ff"/>
+    <stop offset=".77" stop-color="#c2b4f4"/><stop offset="1" stop-color="#8d7bcb"/>
+  </linearGradient>
+  <linearGradient id="aqua" x1="0" y1="0" x2=".8" y2="1">
+    <stop stop-color="#e9ffff"/><stop offset=".25" stop-color="#a7edf2"/>
+    <stop offset=".49" stop-color="#65c9df"/><stop offset=".52" stop-color="#c9f8fa"/>
+    <stop offset=".8" stop-color="#63bdd6"/><stop offset="1" stop-color="#5486b9"/>
+  </linearGradient>
+  <linearGradient id="rose" x1="0" y1="0" x2=".8" y2="1">
+    <stop stop-color="#fff1fb"/><stop offset=".27" stop-color="#f7c3e1"/>
+    <stop offset=".49" stop-color="#e88bbd"/><stop offset=".53" stop-color="#ffe0f0"/>
+    <stop offset=".8" stop-color="#dc88bf"/><stop offset="1" stop-color="#a765ab"/>
+  </linearGradient>
+  <linearGradient id="silver" x1="0" y1="0" x2="0" y2="1">
+    <stop stop-color="#ffffff"/><stop offset=".26" stop-color="#dce9fa"/>
+    <stop offset=".49" stop-color="#8898bf"/><stop offset=".51" stop-color="#f7fcff"/>
+    <stop offset=".75" stop-color="#b9bce3"/><stop offset="1" stop-color="#766ca5"/>
+  </linearGradient>
+  <radialGradient id="ocean" cx=".3" cy=".22" r=".85">
+    <stop stop-color="#e8ffff"/><stop offset=".28" stop-color="#91e3ec"/>
+    <stop offset=".65" stop-color="#63b6db"/><stop offset="1" stop-color="#6d75bf"/>
+  </radialGradient>
+  <radialGradient id="planet" cx=".3" cy=".22" r=".85">
+    <stop stop-color="#fff1fb"/><stop offset=".27" stop-color="#efb2db"/>
+    <stop offset=".65" stop-color="#bd91df"/><stop offset="1" stop-color="#806fba"/>
+  </radialGradient>
+  <g id="spark" stroke="none">
+    <path d="M0 -12 C1 -4 3 -2 9 0 C3 1 1 4 0 12 C-1 4 -3 1 -9 0 C-3 -2 -1 -4 0 -12Z" fill="#fffaff"/>
+    <path d="M0 -8 Q1 -1 6 0 Q1 1 0 8 Q-1 1 -6 0 Q-1 -1 0 -8Z" fill="#e1d4ff"/>
+  </g>
+</defs><g stroke="#49406c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <g id="alien" stroke="#49406c" stroke-width="2.7">
+      <path fill="url(#aqua)" d="M-11 53 Q-20 61 -19 79 L-25 110 L-28 138 Q-26 144 -23 139 L-17 116
+        L-12 94 L-10 120 L-13 154 L-13 179 Q-21 184 -19 188 L-5 188 L0 145
+        L5 188 L19 188 Q21 184 13 179 L13 154 L10 120 L12 94 L18 115 L32 122
+        Q39 122 42 118 L26 108 L20 78 Q19 60 10 53Z"/>
+      <path fill="url(#aqua)" d="M-22 23 Q-21 2 0 2 Q21 2 22 23 Q22 45 5 57 Q0 61 -5 57 Q-22 45 -22 23Z"/>
+      <path fill="#49406c" d="M-17 26 Q-7 25 -4 36 Q-15 39 -17 26Z M17 26 Q7 25 4 36 Q15 39 17 26Z" stroke="none"/>
+      <path d="M-13 16 Q-8 7 1 7" fill="none" stroke="#eaffff" stroke-width="3"/>
+      <path d="M-5 47 Q0 50 5 47" fill="none" stroke-width="1.8"/>
+    </g>
+  </defs>
+  <g stroke="none">
+    <circle cx="42" cy="64" r="4" fill="#a9e8ef"/><circle cx="115" cy="130" r="5" fill="#eab3de"/>
+    <circle cx="482" cy="85" r="5" fill="#bcb0ed"/><circle cx="562" cy="196" r="3" fill="#a9e8ef"/>
+    <circle cx="86" cy="348" r="3" fill="#eab3de"/><circle cx="511" cy="421" r="5" fill="#bcb0ed"/>
+    <use href="#spark" transform="translate(77 215) scale(.9)"/><use href="#spark" transform="translate(538 131) scale(.7)"/>
+  </g>
+  <ellipse cx="313" cy="325" rx="191" ry="32" transform="rotate(-13 313 325)" fill="none" stroke="#b2a4e5" stroke-width="11"/>
+  <circle cx="313" cy="320" r="131" fill="url(#planet)" stroke-width="4"/>
+  <g fill="url(#rose)" stroke="#9c77be" stroke-width="2">
+    <ellipse cx="258" cy="297" rx="18" ry="9"/><ellipse cx="365" cy="320" rx="23" ry="11"/>
+    <ellipse cx="315" cy="384" rx="14" ry="7"/><ellipse cx="313" cy="248" rx="11" ry="5"/>
+  </g>
+  <path d="M205 275 Q223 224 272 207" fill="none" stroke="#fff0fb" stroke-width="5"/>
+  <path d="M129 367 Q203 382 348 349 Q470 321 495 292" fill="none" stroke="url(#silver)" stroke-width="9"/>
+  <use href="#alien" transform="translate(230 43)"/>
+  <use href="#alien" transform="translate(391 43) scale(-1 1)"/>
+  <use href="#spark" transform="translate(399 255) scale(.9)"/>
+</g></svg>

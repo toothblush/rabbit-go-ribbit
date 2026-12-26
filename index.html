@@ -1,16 +1,18 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rabbit Go Ribbit</title>
 <script src="jquery-1.11.3.js"></script>
-</head>
-
 <style>
 #content {
 	margin: 0;
 	padding: 0;
 	display: block;
 	} 
-.fixed-position { 
+.fixed-position {
+	pointer-events: none;
 	top: 180px;   
     position: fixed;  
     width: 80%;
@@ -45,7 +47,7 @@
 	background-color: #1D2E36;
 	}
 .mars {
-	background-image: url("images/mars.png");
+	background-image: url("images/mars-y2k.svg");
 	background-repeat: no-repeat;
     background-position: center bottom; 
 	}
@@ -71,7 +73,7 @@
 	background-color:#3A539B;
 	}
 .p7 { 
-	background-image: url('images/geometry2.png'); 
+	background-image: url('images/geometry2-y2k.svg');
 	height: 500px !important;
 	} 
 .center {
@@ -104,17 +106,17 @@
 
 </head>
 <body id="content"> 
-<div class="fixed-position"><img class="main-character" src="images/me.png"/></div>
-<div class="section-outer p0"><div class="section-inner"></div></div>  
+<div class="fixed-position"><img class="main-character" src="images/me-y2k.svg"/></div>
+<div class="section-outer p0"><div class="section-inner"></div></div>
 <div class="section-outer p1"><div class="section-inner mars"></div></div>  
 <div class="section-outer p2"><div class="section-inner"></div></div>
 <div class="section-outer p3"><div class="section-inner"></div></div>
 <div class="section-outer p5"><div class="section-inner">
-	<div class="center"><a  class="bottom-of-div"><img src="images/earth.png"/></a>
-	<div class="center"><a  class="ambulance"><img height="200px" width="auto"  src="images/ambulance.png"/></a></div></div>
+	<div class="center"><a  class="bottom-of-div"><img src="images/earth-y2k.svg"/></a>
+	<div class="center"><a  class="ambulance"><img height="200px" width="auto"  src="images/ambulance-y2k.svg"/></a></div></div>
 </div></div> 
 <div class="section-outer p6"><div class="section-inner">
-	<div class="center"><a  class="top-of-div woman"><img height="400px" width="auto" src="images/woman.png"/></a></div>
+	<div class="center"><a  class="top-of-div woman"><img height="400px" width="auto" src="images/woman-y2k.svg"/></a></div>
 </div></div> 
 <div class="section-outer p7"><div class="section-inner "></div></div> 
 <script>
@@ -220,7 +222,7 @@
     event.preventDefault();
     var page = document.getElementById('page-number').value.trim();
     if (page === 'penis') {
-      window.location.href = 'page1.html';
+      window.location.href = 'confirm.html';
     } else {
       document.getElementById('page-message').textContent = wrongMessages[wrongIndex];
       wrongIndex = (wrongIndex + 1) % wrongMessages.length;
