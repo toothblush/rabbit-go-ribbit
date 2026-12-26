@@ -16,7 +16,7 @@
     <button id="clear" type="button">clear grid</button>
     <p id="crossword-status" role="status"></p>
     <section id="reveal" hidden>
-      <img class="reveal-image" src="images/light-yagami.webp" alt="Light Yagami">
+      <img class="reveal-image" data-src="https://static.wikia.nocookie.net/characterprofile/images/e/e6/Light_Yagami.png/revision/latest/scale-to-width-down/1000?cb=20160111184904" alt="Light Yagami">
       <p><a href="apply/index.html">continue to the form →</a></p>
     </section>
     <noscript><p>The crossword needs JavaScript. <a href="apply/index.html">Continue to the form</a>.</p></noscript>
@@ -55,6 +55,10 @@
       var complete = Object.keys(cells).every(function(k) { return cells[k].input.value === cells[k].letter; });
       var reveal = document.getElementById('reveal');
       reveal.hidden = !complete;
+      if (complete) {
+        var image = reveal.querySelector('img');
+        if (!image.getAttribute('src')) image.src = image.dataset.src;
+      }
       document.getElementById('crossword-status').textContent = complete ? 'crossword complete!' : '';
     }
     for (var r=0; r<5; r++) for (var c=0; c<8; c++) {
